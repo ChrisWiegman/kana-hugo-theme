@@ -35,6 +35,6 @@
     "sass-embedded": "^1.108.2"
   },
   "overrides": {
-    "minimatch": "^11.0.8"
+    "minimatch": "^11.0.10"
   }
 }
