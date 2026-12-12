@@ -1,3 +1,0 @@
-kind: Chores
-body: Update project dependencies, including @stylistic/eslint-plugin 6, which replaces the deprecated object-curly-spacing and array-bracket-spacing rules with list-style in the ESLint config.
-time: 2026-12-12T10:09:32.899771-06:00

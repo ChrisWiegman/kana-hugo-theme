@@ -1,3 +1,0 @@
-kind: Security Fixes
-body: Update cross-spawn to 7.1.2 (via ESLint) and raise the minimatch override to ^11.0.12 to resolve a critical command-injection advisory and a low-severity cache-key advisory reported by npm audit.
-time: 2026-12-12T10:09:32.697933-06:00
