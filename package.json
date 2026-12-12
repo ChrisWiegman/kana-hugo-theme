@@ -27,14 +27,14 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@playwright/test": "^1.65.0",
-    "@stylistic/eslint-plugin": "^5.10.0",
-    "changie": "^1.26.0",
-    "eslint": "^10.14.0",
-    "globals": "^17.14.0",
-    "sass-embedded": "^1.108.2"
+    "@playwright/test": "^1.66.0",
+    "@stylistic/eslint-plugin": "^6.1.0",
+    "changie": "^1.27.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "sass-embedded": "^1.109.0"
   },
   "overrides": {
-    "minimatch": "^11.0.8"
+    "minimatch": "^11.0.12"
   }
 }
