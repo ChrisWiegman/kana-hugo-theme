@@ -15,10 +15,10 @@ jobs:
 
         steps:
             - name: Checkout
-              uses: actions/checkout@v6
+              uses: actions/checkout@v7
 
             - name: Set up Node (with npm cache)
-              uses: actions/setup-node@v6
+              uses: actions/setup-node@v7
               with:
                   node-version: "lts/*"
                   cache: "npm"
@@ -36,13 +36,13 @@ jobs:
             fail-fast: false
             matrix:
                 # Keep in sync with min_version in theme.toml.
-                hugo: ["0.169.0"]
+                hugo: ["0.172.0"]
 
         name: test (Hugo ${{ matrix.hugo }})
 
         steps:
             - name: Checkout
-              uses: actions/checkout@v6
+              uses: actions/checkout@v7
 
             - name: Setup Hugo
               env:
@@ -53,7 +53,7 @@ jobs:
                   hugo version
 
             - name: Cache Hugo resources
-              uses: actions/cache@v5
+              uses: actions/cache@v6
               with:
                   path: |
                       dev/resources
@@ -65,7 +65,7 @@ jobs:
               run: mkdir -p .hugo_cache
 
             - name: Cache Hugo cacheDir
-              uses: actions/cache@v5
+              uses: actions/cache@v6
               with:
                   path: |
                       .hugo_cache
@@ -74,7 +74,7 @@ jobs:
                       ${{ runner.os }}-hugo-${{ matrix.hugo }}-cachedir-
 
             - name: Set up Node (with npm cache)
-              uses: actions/setup-node@v6
+              uses: actions/setup-node@v7
               with:
                   node-version: "lts/*"
                   cache: "npm"
@@ -86,7 +86,7 @@ jobs:
               run: mkdir -p ~/.cache/ms-playwright
 
             - name: Cache Playwright browsers
-              uses: actions/cache@v5
+              uses: actions/cache@v6
               with:
                   path: ~/.cache/ms-playwright
                   key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
