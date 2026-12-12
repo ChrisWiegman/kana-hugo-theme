@@ -8,7 +8,8 @@ A warm, earthy dark Hugo theme for personal blogs. Features client-side search, 
 
 ## Requirements
 
-- [Hugo](https://gohugo.io) extended, v0.169.0 or later
+- [Hugo](https://gohugo.io) extended, v0.172.0 or later
+- [Dart Sass](https://sass-lang.com/dart-sass/), on your `PATH` (the theme compiles its SCSS with it)
 - [Node.js](https://nodejs.org/en) + [npm](https://www.npmjs.com) (for Playwright tests and tooling only)
 
 ## Installation

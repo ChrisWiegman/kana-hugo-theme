@@ -52,6 +52,15 @@ jobs:
                   tar -xzf /tmp/hugo.tar.gz -C /usr/local/bin hugo
                   hugo version
 
+            - name: Setup Dart Sass
+              env:
+                  DART_SASS_VERSION: "1.109.0"
+              run: |
+                  wget -q -O /tmp/dart-sass.tar.gz "https://github.com/sass/dart-sass/releases/download/${DART_SASS_VERSION}/dart-sass-${DART_SASS_VERSION}-linux-x64.tar.gz"
+                  tar -xzf /tmp/dart-sass.tar.gz -C /opt
+                  echo "/opt/dart-sass" >> "$GITHUB_PATH"
+                  /opt/dart-sass/sass --version
+
             - name: Cache Hugo resources
               uses: actions/cache@v6
               with:
