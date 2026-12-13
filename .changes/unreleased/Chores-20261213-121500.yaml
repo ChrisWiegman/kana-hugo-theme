@@ -1,0 +1,3 @@
+kind: Chores
+body: Each stylesheet now builds to its own file (css/page.min.<hash>.css, css/notes.min.<hash>.css and so on) instead of every one being named css/main.min.<hash>.css.
+time: 2026-12-13T12:15:00.000000-06:00
