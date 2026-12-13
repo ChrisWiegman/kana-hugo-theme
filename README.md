@@ -172,6 +172,8 @@ tags       = ["tag-one", "tag-two"]
 
 Short-form content with its own paginated archive and RSS feed at `/notes/index.xml`. Notes are grouped by year.
 
+Notes are optional. If your site has no `content/notes/` folder, the theme leaves out everything related to notes: the feed `<link>` in the page head, the sitemap and `llms.txt` entries, and any menu entry with `pageRef = "/notes"`.
+
 #### Note permalinks (optional)
 
 By default notes only exist on the archive pages, and the feed links to each note's anchor there. To give each note a stable URL of its own, let Hugo render note pages from your `content/notes/_index.md` cascade:
