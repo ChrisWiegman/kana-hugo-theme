@@ -172,7 +172,7 @@ tags       = ["tag-one", "tag-two"]
 
 Short-form content with its own paginated archive and RSS feed at `/notes/index.xml`. Notes are grouped by year.
 
-Notes are optional. If your site has no `content/notes/` folder, the theme leaves out everything related to notes: the feed `<link>` in the page head, the sitemap and `llms.txt` entries, and any menu entry with `pageRef = "/notes"`.
+Notes are optional. If your site has no `content/notes/` folder, the theme leaves out everything related to notes: the feed `<link>` in the page head, the sitemap and `llms.txt` entries, and any menu entry with `pageRef = "/notes"`. The notes stylesheet loads only on the notes archive, so no other page downloads it.
 
 #### Note permalinks (optional)
 

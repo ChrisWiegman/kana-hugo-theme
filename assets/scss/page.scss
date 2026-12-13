@@ -2,44 +2,8 @@
 @use "components/content";
 @use "components/page-index";
 
-// Note styles: only needed on the notes list page
-article.note {
-  display: flow-root;
-  margin: 0 -1rem;
-  padding: 0.4rem 1rem;
-  color: $text;
-
-  .note-title {
-    color: $text-heading;
-    font-size: 1.4rem;
-    display: inline-block;
-    margin: 0;
-
-    // Note permalinks (when note pages are rendered) keep the heading's look.
-    a {
-      border-bottom: none;
-      color: inherit;
-      text-decoration: none;
-
-      &:hover,
-      &:focus-visible {
-        text-decoration: underline;
-      }
-    }
-  }
-
-  .note-day {
-    color: $text-heading;
-    display: inline-block;
-    font-size: 0.8rem;
-    font-weight: 400;
-    float: right;
-  }
-}
-
 // Shared by archive and single pages; moved out of main.scss to keep the homepage CSS small.
-ul.posts,
-ul.notes {
+ul.posts {
   list-style: none;
   margin: 0;
   padding: 0;

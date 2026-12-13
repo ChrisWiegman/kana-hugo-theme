@@ -60,3 +60,22 @@ test('rendered note pages are linked from the archive but hidden from search eng
 
 	expect(sitemap).not.toMatch(/<loc>[^<]*\/notes\/\d{4}\//);
 });
+
+test('note styles load only on the notes archive', async ({ page, request }) => {
+	const loadsNoteStyles = async (path) => {
+		await page.goto(path);
+		const hrefs = await page.locator('link[rel="stylesheet"]').evaluateAll((links) => links.map((link) => link.href));
+		const sheets = await Promise.all(hrefs.map(async (href) => (await request.get(href)).text()));
+
+		return sheets.some((css) => css.includes('article.note'));
+	};
+
+	expect(await loadsNoteStyles('/notes/')).toBe(true);
+	expect(await loadsNoteStyles('/')).toBe(false);
+	expect(await loadsNoteStyles('/about/')).toBe(false);
+
+	await page.goto('/notes/');
+	const notePage = await page.locator('.note-title a').first().getAttribute('href');
+
+	expect(await loadsNoteStyles(notePage)).toBe(false);
+});

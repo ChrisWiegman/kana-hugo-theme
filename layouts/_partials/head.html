@@ -76,6 +76,10 @@
 <link rel="stylesheet" href="{{ $highlightStyle.Permalink }}" integrity="{{ $highlightStyle.Data.Integrity }}" />
 {{- end -}}
 {{- end -}}
+{{- if and (eq .Kind "section") (eq .Section "notes") -}}
+{{- $notesStyle := resources.Get "scss/notes.scss" | css.Sass $options | minify | fingerprint -}}
+<link rel="stylesheet" href="{{ $notesStyle.Permalink }}" integrity="{{ $notesStyle.Data.Integrity }}" />
+{{- end -}}
 {{- if eq .Type "library" -}}
 {{- $libraryStyle := resources.Get "scss/library.scss" | css.Sass $options | minify | fingerprint -}}
 <link rel="stylesheet" href="{{ $libraryStyle.Permalink }}" integrity="{{ $libraryStyle.Data.Integrity }}" />

@@ -1,0 +1,46 @@
+@use "components/variables" as *;
+
+// Note styles: loaded only on the notes archive, so sites without notes (and every other page) never download them.
+ul.notes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    display: block;
+  }
+}
+
+article.note {
+  display: flow-root;
+  margin: 0 -1rem;
+  padding: 0.4rem 1rem;
+  color: $text;
+
+  .note-title {
+    color: $text-heading;
+    font-size: 1.4rem;
+    display: inline-block;
+    margin: 0;
+
+    // Note permalinks (when note pages are rendered) keep the heading's look.
+    a {
+      border-bottom: none;
+      color: inherit;
+      text-decoration: none;
+
+      &:hover,
+      &:focus-visible {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  .note-day {
+    color: $text-heading;
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 400;
+    float: right;
+  }
+}
