@@ -12,7 +12,10 @@
 <nav aria-label="Main navigation">
     <ul class="menu">
         {{ range site.Menus.main.ByWeight }}
+        {{- /* Skip entries whose pageRef points at missing content, such as /notes on a site without notes. */}}
+        {{ if .URL }}
         <li><a title="{{ .Title }}" href="{{ .URL | absURL }}">{{ .Name }}</a></li>
+        {{ end }}
         {{ end }}
     </ul>
 </nav>

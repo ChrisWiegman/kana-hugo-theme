@@ -1,0 +1,3 @@
+kind: Bug Fixes
+body: Menu entries whose pageRef points to missing content, such as /notes on a site without notes, are no longer rendered.
+time: 2026-12-13T08:47:41.139174-06:00

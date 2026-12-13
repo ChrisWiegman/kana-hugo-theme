@@ -1,7 +1,10 @@
 <nav aria-label="Footer navigation">
 	<ul class="menu">
 		{{ range .Site.Menus.footer.ByWeight }}
+		{{- /* Skip entries whose pageRef points at missing content, such as /notes on a site without notes. */}}
+		{{ if .URL }}
 		<li><a title="{{ .Title }}" href="{{ .URL | absURL }}">{{ .Name }}</a></li>
+		{{ end }}
 		{{ end }}
 	</ul>
 </nav>
