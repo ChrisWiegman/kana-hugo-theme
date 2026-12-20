@@ -1,6 +1,6 @@
 # Kana Theme
 
-A warm, earthy dark Hugo theme for personal blogs. Features client-side search, a reading library, short-form notes, responsive images with WebP conversion, and Gruvbox syntax highlighting.
+A warm, earthy dark Hugo theme for personal blogs. Features client-side search, a reading library, short-form notes, responsive images with AVIF and WebP conversion, and Gruvbox syntax highlighting. It's also AI ready: one setting publishes llms.txt, Markdown versions of pages, and agent discovery files, and an optional Cloudflare Worker adds MCP, A2A, and Search for Agents endpoints. All of that is off by default.
 
 ![Screenshot](https://github.com/ChrisWiegman/kana-hugo-theme/raw/main/images/screenshot.png)
 
@@ -64,11 +64,12 @@ mainSections = ["posts"]
 description  = "Your site description"
 
 [outputs]
-home = ["HTML", "RSS", "JSON", "markdown", "llms", "llmsfull", "agentskills", "ard", "apicatalog", "poppy", "mcpcard", "agentcard"]
-page = ["HTML", "markdown"]
+home = ["HTML", "RSS", "JSON"]
 ```
 
-The `JSON` output on `home` is required for client-side search to work. The `llms`, `llmsfull`, `agentskills`, `ard`, `apicatalog`, `poppy`, `mcpcard`, `agentcard`, and `markdown` outputs are optional; see [AI and Agent Discovery](#ai-and-agent-discovery). The theme defines these output formats, but Hugo doesn't merge `[outputs]` from themes, so a site that sets its own `[outputs]` must list them itself.
+The `JSON` output on `home` is required for client-side search to work. To turn on the AI features, see [AI and Agent Discovery](#ai-and-agent-discovery).
+
+If your site doesn't set `[outputs]`, it gets the theme's defaults, which include the search index and most of the AI formats (they publish nothing until `agents = true`). A site that sets its own `[outputs]` replaces them, so it must list each format it wants.
 
 ### Theme Parameters
 
@@ -270,7 +271,17 @@ Some things work either way:
 - The library's Markdown list, which is the no-JavaScript fallback for the library page.
 - The search index (`index.json`), which the site's own search uses.
 
-With `agents = true`, each feature below still needs its own output format or setting.
+With `agents = true`, each feature below also needs its own output format or setting. A site with no `[outputs]` of its own gets the theme's defaults, which include the MCP and A2A cards, which should only be published with the Worker deployed. To choose, set your own:
+
+```toml
+[params]
+agents = true
+
+[outputs]
+home = ["HTML", "RSS", "JSON", "markdown", "llms", "llmsfull", "agentskills", "ard", "apicatalog", "poppy"]
+page = ["HTML", "markdown"]
+# With workers/agents.mjs deployed, also add "mcpcard" and "agentcard" to home.
+```
 
 `workers/agents.mjs` doesn't read the switch. If you turn `agents` off, also remove the Worker, or its routes, from your Wrangler config.
 
@@ -385,7 +396,7 @@ instructions  = "..."   # optional; the default explains how to call the endpoin
 documentation = "..."   # optional; defaults to Cloudflare's Search for Agents docs
 ```
 
-That adds `agent:endpoint`, `agent:method`, `agent:instructions`, and `agent:documentation` `<meta>` tags to every page's `<head>`, plus a matching `agent:` block to the front matter of every Markdown output. Leave it off unless the Worker is deployed with the route.
+With `agents = true` as well, that adds `agent:endpoint`, `agent:method`, `agent:instructions`, and `agent:documentation` `<meta>` tags to every page's `<head>`, plus a matching `agent:` block to the front matter of every Markdown output. Leave it off unless the Worker is deployed with the route.
 
 ### Personal Agent Protocol
 
@@ -398,7 +409,7 @@ organization = "Example Co"   # default: the site title
 
 ### WebMCP search form
 
-The search form carries the declarative [WebMCP](https://github.com/webmachinelearning/webmcp/blob/main/declarative-api-explainer.md) attributes (`toolname`, `tooldescription`, `toolparamdescription`), so an agent in a WebMCP-capable browser can use it as an `open_search_results` tool. They're plain HTML: no JavaScript is loaded for them. Set `params.webmcp = false` to leave them out.
+The search form carries the declarative [WebMCP](https://github.com/webmachinelearning/webmcp/blob/main/declarative-api-explainer.md) attributes (`toolname`, `tooldescription`, `toolparamdescription`), so an agent in a WebMCP-capable browser can use it as an `open_search_results` tool. They're plain HTML: no JavaScript is loaded for them. They're added when `agents = true`; set `params.webmcp = false` to leave them out even then.
 
 ### Headers for discovery files
 
@@ -451,7 +462,7 @@ With `jsonld = true`, every page gets one schema.org `@graph` linking:
 
 - a `Person` for `author` (with `authorURL` and `identities` as `sameAs`)
 - the `WebSite`, with a `SearchAction` when a search page exists
-- the current page as a `BlogPosting`, `CollectionPage`, `SearchResultsPage`, or `WebPage`, with publish and modified dates, author, image, keywords, and its Markdown version
+- the current page as a `BlogPosting`, `CollectionPage`, `SearchResultsPage`, or `WebPage`, with publish and modified dates, author, image, keywords, and its Markdown version (with `agents = true`)
 - a `BreadcrumbList`
 - optionally, each book in the library as a `Book` with your rating as a `Review` (`jsonldBooks = true`)
 
@@ -511,7 +522,9 @@ Features:
 - **Responsive images** — automatic AVIF and WebP conversion, srcset generation, lazy loading
 - **Syntax highlighting** — Gruvbox theme, collapsible blocks, filename labels
 - **SEO** — Open Graph, Twitter Cards, Schema.org, Fediverse creator meta tag, canonical URLs, JSON-LD
-- **AI discovery** — llms.txt, llms-full.txt, Markdown versions of pages, robots.txt content signals, `rel="me"` identity links
+- **AI ready (opt-in)** — with `agents = true`: llms.txt, llms-full.txt, Markdown versions of pages, an Agent Skills index, ARD and API catalog manifests, WebMCP form markup, and an optional Cloudflare Worker with MCP, A2A, and Search for Agents endpoints
+- **AI controls** — robots.txt content signals and per-crawler blocking, whether or not the AI features are on
+- **IndieWeb identity** — `rel="me"` links for profile verification
 - **RSS** — site-wide feed plus a per-section feed for notes
 - **Sitemap** and **robots.txt** included
 
@@ -570,7 +583,7 @@ Regenerates `images/screenshot.png` (1500×1000) and `images/tn.png` (900×600) 
 │   ├── blog/               # blog archive template
 │   ├── library/            # reading library template
 │   ├── notes/              # notes archive and RSS feed
-│   ├── _partials/          # shared template fragments
+│   ├── _partials/          # shared template fragments (agents/enabled.html is the AI switch)
 │   ├── shortcodes/         # asset-image shortcode
 │   ├── baseof.html
 │   ├── home.html
@@ -594,7 +607,7 @@ Regenerates `images/screenshot.png` (1500×1000) and `images/tn.png` (900×600) 
 ├── scripts/
 │   └── screenshots.mjs     # screenshot generation script
 └── workers/
-    └── agents.mjs          # read-only MCP server and A2A agent for Cloudflare Workers
+    └── agents.mjs          # read-only MCP server, A2A agent, and Search for Agents for Cloudflare Workers
 ```
 
 ## Formatting
