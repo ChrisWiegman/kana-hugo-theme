@@ -1,3 +1,0 @@
-kind: Features
-body: The agents Worker now answers Search for Agents at /.well-known/search?q={query} with Markdown results, and [params.agentSearch] enabled = true advertises it with agent:* meta tags and an agent: front-matter block.
-time: 2026-12-20T12:00:00.000000-06:00
