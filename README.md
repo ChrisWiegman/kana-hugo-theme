@@ -351,6 +351,25 @@ version     = "1.0.0"              # agent version (default 1.0.0)
 description = "..."                # default: generated from the site title
 ```
 
+### Search for Agents (Cloudflare Workers)
+
+The same Worker answers [Search for Agents](https://developers.cloudflare.com/ai-search/how-to/search-for-agents/) at `/.well-known/search?q={query}`, so agents can search the whole site instead of crawling it. It returns Markdown beginning with `# Search results for: {query}`, with each result's title, date, tags, Markdown URL, and an excerpt. Add `limit` to change the number of results (default 10, max 50). It also takes a `QUERY` request with the query as a `text/plain` body, which its `Accept-Query` header advertises. A missing query gets a 400 and a missing search index a 503 with `Retry-After`.
+
+Add the path to `run_worker_first`, then turn on the advertisements:
+
+```jsonc
+"run_worker_first": ["/mcp", "/mcp/*", "/a2a", "/.well-known/search"]
+```
+
+```toml
+[params.agentSearch]
+enabled       = true
+instructions  = "..."   # optional; the default explains how to call the endpoint
+documentation = "..."   # optional; defaults to Cloudflare's Search for Agents docs
+```
+
+That adds `agent:endpoint`, `agent:method`, `agent:instructions`, and `agent:documentation` `<meta>` tags to every page's `<head>`, plus a matching `agent:` block to the front matter of every Markdown output. Leave it off unless the Worker is deployed with the route.
+
 ### Personal Agent Protocol
 
 Add `"poppy"` to `outputs.home` to publish a [Personal Agent Protocol](https://personalagentprotocol.org) declaration at `/.well-known/poppy.json`. It's website-only (`"web": {}`): it names the site and its domain and declares no agent, API sessions, or sign-in.

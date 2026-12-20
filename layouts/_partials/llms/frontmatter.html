@@ -6,5 +6,6 @@
 {{- with site.Params.author }}{{ $lines = $lines | append (printf "author: %s" (jsonify .)) }}{{ end -}}
 {{- with .Params.categories }}{{ $lines = $lines | append (printf "categories: %s" (jsonify .)) }}{{ end -}}
 {{- with .Params.tags }}{{ $lines = $lines | append (printf "tags: %s" (jsonify .)) }}{{ end -}}
+{{- with partial "discovery/search.html" . }}{{ $lines = $lines | append "agent:" (printf "  instructions: %s" (jsonify .instructions)) (printf "  endpoint: %s" (jsonify .endpoint)) (printf "  method: %s" (jsonify .method)) (printf "  documentation: %s" (jsonify .documentation)) }}{{ end -}}
 {{- $lines = $lines | append "---" -}}
 {{- return (delimit $lines "\n") -}}

@@ -9,6 +9,9 @@
  *   with search, recent, and read skills. Every message gets an immediate
  *   reply; no tasks are stored. Its card is the "agentcard" output at
  *   /.well-known/agent-card.json.
+ * - /.well-known/search?q={query}: Search for Agents. Returns search results
+ *   as Markdown. It also takes a QUERY request with the query as a
+ *   text/plain body, which its Accept-Query header advertises.
  *
  * Route only those paths to the Worker (assets.run_worker_first); everything
  * else is served as static files without invoking it.
@@ -494,6 +497,87 @@ async function handleA2aMessage(rpc, version, env, origin) {
 	return rpcError(id, -32601, `Method not found: ${method}`);
 }
 
+/* ---------- Search for Agents ---------- */
+
+function markdown(body, status = 200, headers = {}) {
+	return new Response(body, {
+		status,
+		headers: {
+			'Content-Type': 'text/markdown; charset=utf-8',
+			'Accept-Query': 'text/plain',
+			'Cache-Control': status === 200 ? 'public, max-age=300' : 'no-store',
+			'X-Content-Type-Options': 'nosniff',
+			...CORS_HEADERS,
+			'Access-Control-Allow-Methods': 'GET, HEAD, QUERY, OPTIONS',
+			...headers,
+		},
+	});
+}
+
+function oneLine(value) {
+	return String(value ?? '').replace(/\s+/g, ' ').trim();
+}
+
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: '\'', nbsp: ' ', rsquo: '\u2019', lsquo: '\u2018', rdquo: '\u201d', ldquo: '\u201c', ndash: '\u2013', mdash: '\u2014', hellip: '\u2026' };
+
+function decodeEntities(text) {
+	return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, name) => {
+		if (name[0] !== '#') return ENTITIES[name.toLowerCase()] ?? match;
+
+		const code = name[1].toLowerCase() === 'x' ? parseInt(name.slice(2), 16) : parseInt(name.slice(1), 10);
+
+		return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match;
+	});
+}
+
+async function handleAgentSearch(request, env, origin, url) {
+	if (request.method === 'OPTIONS') return markdown(null, 204);
+
+	let query;
+
+	if (request.method === 'GET' || request.method === 'HEAD') {
+		query = url.searchParams.get('q');
+	} else if (request.method === 'QUERY') {
+		query = (await request.text()).slice(0, 500);
+	} else {
+		return markdown('# Method not allowed\n\nUse GET /.well-known/search?q={query}.\n', 405, { Allow: 'GET, HEAD, QUERY, OPTIONS' });
+	}
+
+	query = oneLine(query);
+
+	if (!query) return markdown('# Missing query\n\nUse GET /.well-known/search?q={query}.\n', 400);
+
+	let results;
+
+	try {
+		results = await searchSite(env, origin, query, url.searchParams.get('limit'));
+	} catch (error) {
+		if (error instanceof UserError) return markdown(`# Search unavailable\n\n${error.message}\n`, 503, { 'Retry-After': '60' });
+
+		throw error;
+	}
+
+	const lines = [`# Search results for: ${query}`, ''];
+
+	if (!results.length) lines.push('Nothing found.');
+
+	for (const r of results) {
+		lines.push(`## [${oneLine(decodeEntities(String(r.title ?? '')))}](${r.url})`, '');
+
+		const meta = [r.date && String(r.date).slice(0, 10), r.tags.length && `Tags: ${r.tags.join(', ')}`].filter(Boolean);
+
+		if (meta.length) lines.push(meta.join(' · '), '');
+
+		lines.push(`Markdown: ${r.markdownUrl}`, '');
+
+		const excerpt = oneLine(decodeEntities(String(r.excerpt ?? '')));
+
+		if (excerpt) lines.push(excerpt.length > 300 ? `${excerpt.slice(0, 300).trimEnd()}…` : excerpt, '');
+	}
+
+	return markdown(request.method === 'HEAD' ? null : lines.join('\n'));
+}
+
 /* ---------- Routing ---------- */
 
 export default {
@@ -505,6 +589,8 @@ export default {
 		if (path === '/mcp') return handleRpc(request, (message) => handleMcpMessage(message, env, origin));
 
 		if (path === '/mcp/server-card') return handleMcpCard(request, env, origin);
+
+		if (path === '/.well-known/search') return handleAgentSearch(request, env, origin, url);
 
 		if (path === '/a2a') {
 			const version = a2aVersion(request);

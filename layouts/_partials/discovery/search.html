@@ -1,0 +1,12 @@
+{{- /* Returns the Search for Agents settings, or nil when [params.agentSearch] enabled is not true. Needs workers/agents.mjs deployed with /.well-known/search routed to it. */ -}}
+{{- $cfg := site.Params.agentSearch | default dict -}}
+{{- $out := false -}}
+{{- if $cfg.enabled -}}
+{{- $out = dict
+  "endpoint" (printf "%s?q={query}" ("/.well-known/search" | absURL))
+  "method" "GET"
+  "instructions" ($cfg.instructions | default (printf "Search %s with GET on the endpoint, replacing {query} with a URL-encoded keyword or natural-language query, instead of crawling pages. Results are Markdown with links to each page's Markdown version." site.Title))
+  "documentation" ($cfg.documentation | default "https://developers.cloudflare.com/ai-search/how-to/search-for-agents/")
+-}}
+{{- end -}}
+{{- return $out -}}

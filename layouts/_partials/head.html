@@ -44,6 +44,12 @@
 <link rel="api-catalog" type="application/linkset+json" href="{{ .Permalink }}" />
 {{- end }}
 {{- end }}
+{{- with partial "discovery/search.html" . }}
+<meta name="agent:endpoint" content="{{ .endpoint }}" />
+<meta name="agent:method" content="{{ .method }}" />
+<meta name="agent:instructions" content="{{ .instructions }}" />
+<meta name="agent:documentation" content="{{ .documentation }}" />
+{{- end }}
 {{- if and .IsPage (eq .Section "notes") }}
 <meta name="robots" content="noindex, follow" />
 {{- end }}
