@@ -1,4 +1,4 @@
-{{- /*
+{{- if partial "agents/enabled.html" . }}{{- /*
   A2A Agent Card (https://a2a-protocol.org) at /.well-known/agent-card.json
   for the read-only A2A agent in workers/agents.mjs, which must be deployed
   at /a2a. It declares protocol 1.0 and, for older clients, 0.3 (url,
@@ -61,3 +61,4 @@
 -}}
 {{- with $doc }}{{ $card = merge $card (dict "documentationUrl" .) }}{{ end -}}
 {{- $card | jsonify (dict "indent" "  ") -}}
+{{ end }}

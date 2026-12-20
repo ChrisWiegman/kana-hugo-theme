@@ -1,0 +1,2 @@
+{{- /* Returns true when the site turns on AI and agent features with params.agents = true. Off by default. */ -}}
+{{- return (eq (printf "%v" site.Params.agents) "true") -}}

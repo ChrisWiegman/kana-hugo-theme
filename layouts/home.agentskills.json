@@ -1,4 +1,4 @@
-{{- /*
+{{- if partial "agents/enabled.html" . }}{{- /*
   Agent Skills discovery index (https://github.com/cloudflare/agent-skills-discovery-rfc)
   at /.well-known/agent-skills/index.json. It lists one skill that tells agents
   how to read, search, and cite this site. The skill is rendered from
@@ -17,3 +17,4 @@
   ))
 -}}
 {{- $index | jsonify (dict "indent" "  ") -}}
+{{ end }}

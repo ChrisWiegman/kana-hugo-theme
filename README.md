@@ -92,6 +92,7 @@ The `JSON` output on `home` is required for client-side search to work. The `llm
 | `MobileWebAppTitle` | string | `apple-mobile-web-app-title` meta value |
 | `policies` | string | Path to a policies page linked in the footer |
 | `pagerSize` | int | Number of books shown per batch in the library (default `25`) |
+| `agents` | bool | Turn on AI and agent features: llms.txt, Markdown page versions, discovery files, and agent endpoints. Off by default; see [AI and Agent Discovery](#ai-and-agent-discovery) |
 | `llms` | object | Options for `llms.txt`; see [AI and Agent Discovery](#ai-and-agent-discovery) |
 | `robots` | object | AI crawler rules for `robots.txt`; see [AI and Agent Discovery](#ai-and-agent-discovery) |
 | `websubHub` | string | WebSub hub advertised in RSS feeds (default `"https://pubsubhubbub.appspot.com/"`; set to `""` to omit it) |
@@ -255,7 +256,23 @@ The search index is built from the JSON output on the homepage and runs entirely
 
 ## AI and Agent Discovery
 
-All of these are off unless enabled, so existing sites don't change until you opt in. The exception is the WebMCP form markup, which is plain HTML attributes on the search form.
+Everything in this section is off unless you turn it on with one switch:
+
+```toml
+[params]
+agents = true
+```
+
+With `agents` unset or `false`, the theme publishes none of these files, even if your `[outputs]` lists their formats. That covers llms.txt, llms-full.txt, the Markdown versions of pages, the agent skill, the ARD manifest, the API catalog and OpenAPI description, `poppy.json`, and the MCP and A2A cards. Pages also leave out everything that points to them: the Markdown `<link rel="alternate">`, the JSON-LD Markdown encoding, the discovery `<link>`s, the `Agentmap:` line in robots.txt, the Search for Agents `<meta>` tags, and the WebMCP form attributes.
+
+Some things work either way:
+- The `robots.txt` AI rules (`blockAgents` and content signals), because they limit what AI crawlers do.
+- The library's Markdown list, which is the no-JavaScript fallback for the library page.
+- The search index (`index.json`), which the site's own search uses.
+
+With `agents = true`, each feature below still needs its own output format or setting.
+
+`workers/agents.mjs` doesn't read the switch. If you turn `agents` off, also remove the Worker, or its routes, from your Wrangler config.
 
 ### llms.txt and llms-full.txt
 

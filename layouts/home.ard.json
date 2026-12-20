@@ -1,4 +1,4 @@
-{{- /*
+{{- if partial "agents/enabled.html" . }}{{- /*
   Agentic Resource Discovery manifest (https://agenticresourcediscovery.org)
   at /.well-known/ard.json, also published at the predecessor path
   /.well-known/ai-catalog.json. It lists the machine-readable resources the
@@ -125,3 +125,4 @@
 {{- $legacy := $manifest | resources.FromString ".well-known/ai-catalog.json" -}}
 {{- $_ := $legacy.Permalink -}}
 {{- $manifest -}}
+{{ end }}

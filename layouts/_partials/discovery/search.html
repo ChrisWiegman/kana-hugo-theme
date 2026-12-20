@@ -1,7 +1,7 @@
-{{- /* Returns the Search for Agents settings, or nil when [params.agentSearch] enabled is not true. Needs workers/agents.mjs deployed with /.well-known/search routed to it. */ -}}
+{{- /* Returns the Search for Agents settings, or false unless params.agents and [params.agentSearch] enabled are both true. Needs workers/agents.mjs deployed with /.well-known/search routed to it. */ -}}
 {{- $cfg := site.Params.agentSearch | default dict -}}
 {{- $out := false -}}
-{{- if $cfg.enabled -}}
+{{- if and (partial "agents/enabled.html" .) $cfg.enabled -}}
 {{- $out = dict
   "endpoint" (printf "%s?q={query}" ("/.well-known/search" | absURL))
   "method" "GET"

@@ -1,4 +1,4 @@
-{{- /*
+{{- if partial "agents/enabled.html" . }}{{- /*
   MCP Server Card (SEP-2127, https://github.com/modelcontextprotocol/experimental-ext-server-card)
   at /.well-known/mcp/server-card.json for the read-only MCP server in
   workers/agents.mjs, which must be deployed at /mcp. The Worker reads its name,
@@ -27,3 +27,4 @@
   "capabilities" (dict "tools" (dict "listChanged" false))
 -}}
 {{- $card | jsonify (dict "indent" "  ") -}}
+{{ end }}

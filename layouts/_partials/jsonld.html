@@ -59,7 +59,7 @@
 {{- if not .Date.IsZero }}{{ $page = merge $page (dict "datePublished" (.Date.Format $ISO8601)) }}{{ end -}}
 {{- if not .Lastmod.IsZero }}{{ $page = merge $page (dict "dateModified" (.Lastmod.Format $ISO8601)) }}{{ end -}}
 {{- with $person }}{{ $page = merge $page (dict "author" (dict "@id" $personID)) }}{{ end -}}
-{{- with .OutputFormats.Get "markdown" }}{{ $page = merge $page (dict "encoding" (dict "@type" "MediaObject" "encodingFormat" "text/markdown" "contentUrl" .Permalink)) }}{{ end -}}
+{{- with and (partial "agents/enabled.html" .) (.OutputFormats.Get "markdown") }}{{ $page = merge $page (dict "encoding" (dict "@type" "MediaObject" "encodingFormat" "text/markdown" "contentUrl" .Permalink)) }}{{ end -}}
 {{- if eq $type "BlogPosting" -}}
 {{- $page = merge $page (dict "headline" (.Title | plainify) "mainEntityOfPage" .Permalink "wordCount" .WordCount) -}}
 {{- with $person }}{{ $page = merge $page (dict "publisher" (dict "@id" $personID)) }}{{ end -}}

@@ -1,4 +1,4 @@
-{{- $posts := partial "llms/posts.html" . -}}
+{{- if partial "agents/enabled.html" . }}{{- $posts := partial "llms/posts.html" . -}}
 {{- partial "llms/frontmatter.html" . }}
 
 # {{ site.Title }}
@@ -15,3 +15,4 @@
 {{- with site.GetPage "/blog" }}
 [All posts]({{ partial "llms/url.html" . }})
 {{ end -}}
+{{ end }}

@@ -25,7 +25,7 @@
 {{- end -}}
 {{- end -}}
 <link rel="canonical" href="{{ .Permalink }}" />
-{{- with .OutputFormats.Get "markdown" }}
+{{- with and (partial "agents/enabled.html" .) (.OutputFormats.Get "markdown") }}
 <link rel="alternate" type="text/markdown" href="{{ .Permalink }}" title="{{ $.Title | default site.Title }} (Markdown)" />
 {{- end }}
 {{- with site.Params.author }}
@@ -36,11 +36,11 @@
 {{- range site.Params.identities }}
 <link rel="me" href="{{ . }}" />
 {{- end }}
-{{- with .OutputFormats.Get "ard" }}
+{{- with and (partial "agents/enabled.html" .) (.OutputFormats.Get "ard") }}
 <link rel="ard" type="application/json" href="{{ .Permalink }}" />
 <link rel="ai-catalog" type="application/json" href="{{ "/.well-known/ai-catalog.json" | absURL }}" />
 {{- end }}
-{{- with .OutputFormats.Get "apicatalog" }}
+{{- with and (partial "agents/enabled.html" .) (.OutputFormats.Get "apicatalog") }}
 <link rel="api-catalog" type="application/linkset+json" href="{{ .Permalink }}" />
 {{- end }}
 {{- end }}

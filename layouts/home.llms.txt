@@ -1,4 +1,4 @@
-{{- $posts := partial "llms/posts.html" . -}}
+{{- if partial "agents/enabled.html" . }}{{- $posts := partial "llms/posts.html" . -}}
 {{- $limit := site.Params.llms.limit | default 50 -}}
 # {{ site.Title }}
 {{ with site.Params.description }}
@@ -46,3 +46,4 @@ Written by {{ . }}{{ with site.Params.authorURL }} ({{ . | absURL }}){{ end }}. 
 - [Agent Skills index]({{ .Permalink }}): a skill that tells agents how to read, search, and cite this site
 {{ end -}}
 - [Sitemap]({{ "sitemap.xml" | absURL }})
+{{ end }}

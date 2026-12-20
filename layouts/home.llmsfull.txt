@@ -1,4 +1,4 @@
-{{- $posts := partial "llms/posts.html" . -}}
+{{- if partial "agents/enabled.html" . }}{{- $posts := partial "llms/posts.html" . -}}
 {{- with site.Params.llms.fullLimit }}{{ $posts = first . $posts }}{{ end -}}
 # {{ site.Title }}
 {{ with site.Params.description }}
@@ -12,3 +12,4 @@ This file contains the full text of {{ len $posts }} posts, newest first, in Mar
 
 {{ partial "llms/content.html" . }}
 {{ end -}}
+{{ end }}

@@ -1,4 +1,4 @@
-{{- /*
+{{- if partial "agents/enabled.html" . }}{{- /*
   API catalog (RFC 9727) at /.well-known/api-catalog, a linkset (RFC 9264)
   pointing to the site's read-only content API. Also publishes the OpenAPI
   description it links to at /openapi.json. Serve it with
@@ -17,3 +17,4 @@
 -}}
 {{- with $doc }}{{ $entry = merge $entry (dict "service-doc" (slice (dict "href" . "type" "text/markdown"))) }}{{ end -}}
 {{- dict "linkset" (slice $entry) | jsonify (dict "indent" "  ") -}}
+{{ end }}

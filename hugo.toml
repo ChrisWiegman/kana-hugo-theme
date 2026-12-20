@@ -8,7 +8,8 @@ imageSizes = [1700, 1420, 850, 710, 600, 300]
 imageFormats = ["avif", "webp"]
 imageSizeString = "(max-width: 882px) calc(100vw - 2rem), 850px"
 
-# Output formats used for AI and agent discovery. Sites that define their own
+# Output formats used for AI and agent discovery. They publish nothing unless
+# the site sets params.agents = true. Sites that define their own
 # [outputs] must add "llms"/"llmsfull"/"agentskills"/"ard"/"apicatalog"/"poppy"
 # /"mcpcard"/"agentcard" to home and "markdown" to page to use them.
 [mediaTypes."application/linkset+json"]

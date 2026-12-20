@@ -1,0 +1,3 @@
+kind: Breaking Changes
+body: 'AI and agent features are now off by default. Set `agents = true` under `[params]` to keep llms.txt, the Markdown page versions, the `.well-known` discovery files, the Search for Agents and WebMCP markup, and the links to them. The robots.txt AI rules and the library Markdown list work either way.'
+time: 2026-12-20T13:00:00.000000-06:00
