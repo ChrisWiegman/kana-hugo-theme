@@ -1,0 +1,3 @@
+kind: Chores
+body: Update npm dependencies, and move the theme's tooling and CI to Dart Sass 2.2.0.
+time: 2026-12-20T12:15:00.000000-06:00
