@@ -5,6 +5,9 @@ on:
         branches: ["**"]
     workflow_call:
 
+permissions:
+    contents: read
+
 concurrency:
     group: ${{ github.workflow }}-${{ github.ref }}
     cancel-in-progress: true
@@ -35,8 +38,9 @@ jobs:
         strategy:
             fail-fast: false
             matrix:
-                # Keep in sync with min_version in theme.toml.
-                hugo: ["0.172.0"]
+                # The first is the minimum: keep it in sync with min_version in
+                # theme.toml and hugo.toml. The last is the newest release.
+                hugo: ["0.172.0", "0.173.2"]
 
         name: test (Hugo ${{ matrix.hugo }})
 

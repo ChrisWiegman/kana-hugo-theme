@@ -1,0 +1,3 @@
+kind: Chores
+body: Test against the newest Hugo release (0.173.2) as well as the minimum supported version, and give the test workflow read-only permissions.
+time: 2026-12-27T16:39:28.338214-06:00
