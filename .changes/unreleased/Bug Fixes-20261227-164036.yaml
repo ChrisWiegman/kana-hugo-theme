@@ -1,3 +1,0 @@
-kind: Bug Fixes
-body: RSS author names, categories, tags and note descriptions with characters such as & or curly quotes are escaped once, and site titles are escaped in feed links.
-time: 2026-12-27T16:40:36.040939-06:00

@@ -1,3 +1,0 @@
-kind: Chores
-body: Update npm dependencies, move the theme's tooling and CI to Dart Sass 2.3.0, and drop the minimatch override now that ESLint requires a patched version.
-time: 2026-12-27T16:39:15.965658-06:00

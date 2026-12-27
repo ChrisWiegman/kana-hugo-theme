@@ -1,3 +1,0 @@
-kind: Bug Fixes
-body: Links and images in RSS feeds and Markdown pages resolve on sites served from a subdirectory, protocol-relative links (//host/path) are left alone, and the asset-image shortcode's AVIF source has a full URL so it loads in feed readers.
-time: 2026-12-27T16:40:58.008554-06:00

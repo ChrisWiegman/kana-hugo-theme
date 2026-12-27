@@ -1,3 +1,0 @@
-kind: Bug Fixes
-body: Fingerprint the library script, so returning visitors get the new version after a theme update.
-time: 2026-12-27T16:42:25.728224-06:00

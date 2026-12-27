@@ -1,3 +1,0 @@
-kind: Bug Fixes
-body: Code blocks inside lists and blockquotes load the Gruvbox styles, and trim=false on a code block keeps its blank lines.
-time: 2026-12-27T16:41:23.728904-06:00

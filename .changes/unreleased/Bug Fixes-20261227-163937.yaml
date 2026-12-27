@@ -1,3 +1,0 @@
-kind: Bug Fixes
-body: Include hugo.toml in the release zip. Without it, sites using the zip had none of the theme's output formats or image defaults.
-time: 2026-12-27T16:39:37.38931-06:00
