@@ -33,7 +33,7 @@ changelog: install
 
 .PHONY: install
 install:
-	if [ ! -d ./node_modules/ ] || [ ! -x ./node_modules/.bin/playwright ]; then \
+	if [ ! -x ./node_modules/.bin/playwright ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then \
 		npm ci; \
 	fi
 	if [ ! -x ./bin/gotmplfmt ]; then \
