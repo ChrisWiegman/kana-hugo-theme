@@ -497,3 +497,13 @@ test('without JavaScript the library links to the full Markdown list', async ({ 
 	expect(await link.getAttribute('href')).toMatch(/library\/index\.md$/);
 	await context.close();
 });
+
+test('the library script is fingerprinted so updates reach returning visitors', async ({ page }) => {
+	await page.goto('/library/');
+
+	const script = page.locator('script[src*="/scripts/library."]');
+
+	await expect(script).toHaveAttribute('src', /library\.min\.[0-9a-f]{64}\.js$/);
+	await expect(script).toHaveAttribute('integrity', /^sha256-/);
+	await expect(page.locator('[data-library-ready]')).toHaveCount(1);
+});

@@ -243,7 +243,7 @@
 		</div>
 	</div>
 	{{- $library := resources.Get "scripts/library.js" -}}
-	{{- $js := $library | resources.Minify -}}
-	<script defer src="{{ $js.RelPermalink }}"></script>
+	{{- $js := $library | resources.Minify | fingerprint -}}
+	<script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
 </article>
 {{- end -}}
