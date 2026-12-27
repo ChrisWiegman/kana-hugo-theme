@@ -2,7 +2,7 @@
 	'use strict';
 
 	// Get search query from URL parameter
-	const searchQuery = getUrlParam('s');
+	const searchQuery = getUrlParam('s').trim();
 	const searchInput = document.getElementById('search');
 	const searchTerm = document.getElementById('search-term');
 	const searchCount = document.getElementById('search-count');
@@ -54,40 +54,31 @@
 			});
 	}
 
+	// Lowercase, with curly quotes made straight, since Hugo curls the ones in page text.
+	function normalize(value) {
+		return String(value === null || value === undefined ? '' : value)
+			.toLowerCase()
+			.replace(/[\u2018\u2019]/g, '\'')
+			.replace(/[\u201c\u201d]/g, '"');
+	}
+
 	function search(pages, query) {
-		const lowerQuery = query.toLowerCase();
+		const needle = normalize(query);
+		const matches = (value) => normalize(value).includes(needle);
+		// Tags and categories can be numbers (2026), a single value, or missing.
+		const listMatches = (values) => [].concat(values).some(matches);
 		const results = [];
 
 		pages.forEach((page) => {
 			let score = 0;
 
-			// Search in title (highest weight)
-			if (page.title && page.title.toLowerCase().includes(lowerQuery)) {
-				score += 0.8;
-			}
+			if (matches(page.title)) score += 0.8;
 
-			// Search in contents (medium weight)
-			if (page.contents && page.contents.toLowerCase().includes(lowerQuery)) {
-				score += 0.5;
-			}
+			if (matches(page.contents)) score += 0.5;
 
-			// Search in tags (lower weight)
-			if (page.tags && Array.isArray(page.tags)) {
-				const tagsMatch = page.tags.some((tag) =>
-					tag.toLowerCase().includes(lowerQuery),
-				);
+			if (listMatches(page.tags)) score += 0.3;
 
-				if (tagsMatch) score += 0.3;
-			}
-
-			// Search in categories (lower weight)
-			if (page.categories && Array.isArray(page.categories)) {
-				const categoriesMatch = page.categories.some((cat) =>
-					cat.toLowerCase().includes(lowerQuery),
-				);
-
-				if (categoriesMatch) score += 0.3;
-			}
+			if (listMatches(page.categories)) score += 0.3;
 
 			if (score > 0) {
 				results.push({ item: page, score: score });

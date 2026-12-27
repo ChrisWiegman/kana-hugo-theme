@@ -247,3 +247,45 @@ test('the A2A agent card declares both protocol versions at /a2a', async ({ requ
 	expect(card.skills.map((skill) => skill.id)).toEqual(['search', 'recent', 'read']);
 	expect(card.skills.every((skill) => skill.name && skill.description && skill.examples.length)).toBe(true);
 });
+
+test('searches match quotes and numeric tags', async () => {
+	const worker = (await import(pathToFileURL(path.join(__dirname, '..', 'workers', 'agents.mjs')).href)).default;
+	const pages = [
+		{ title: 'Quotes', contents: 'It’s here', permalink: '/quotes/', date: '2026-01-01T00:00:00Z', tags: null, kind: 'post' },
+		{ title: 'Numeric', contents: '', permalink: '/numeric/', date: '2026-01-02T00:00:00Z', tags: [2026], kind: 'post' },
+		{ title: 'Single', contents: '', permalink: '/single/', date: '2026-01-03T00:00:00Z', tags: 'solo', kind: 'post' },
+	];
+	const env = { ASSETS: { fetch: async () => Response.json(pages) } };
+	const search = async (query) => (await worker.fetch(new Request(`${SITE}/.well-known/search?q=${encodeURIComponent(query)}`), env)).text();
+
+	expect(await search('it\'s')).toContain('## [Quotes](https://site.test/quotes/)');
+	expect(await search('2026')).toContain('Tags: 2026');
+	expect(await search('solo')).toContain('Tags: solo');
+});
+
+test('Search for Agents answers GET, HEAD, and QUERY with Markdown', async ({ baseURL }) => {
+	const { worker, env } = await setup(baseURL);
+	const url = `${SITE}/.well-known/search`;
+	const get = await worker.fetch(new Request(`${url}?q=hugo&limit=2`), env);
+	const body = await get.text();
+
+	expect(get.headers.get('content-type')).toBe('text/markdown; charset=utf-8');
+	expect(body).toMatch(/^# Search results for: hugo\n/);
+	expect(body.match(/^## \[/gm)).toHaveLength(2);
+
+	const query = await worker.fetch(new Request(`${url}?limit=2`, { method: 'QUERY', body: 'hugo' }), env);
+
+	expect(await query.text()).toBe(body);
+
+	const head = await worker.fetch(new Request(`${url}?q=hugo`, { method: 'HEAD' }), env);
+
+	expect(head.status).toBe(200);
+	expect(await head.text()).toBe('');
+	expect((await worker.fetch(new Request(url), env)).status).toBe(400);
+	expect((await worker.fetch(new Request(url, { method: 'POST', body: 'hugo' }), env)).status).toBe(405);
+
+	const down = await worker.fetch(new Request(`${url}?q=hugo`), { ASSETS: { fetch: async () => new Response(null, { status: 404 }) } });
+
+	expect(down.status).toBe(503);
+	expect(down.headers.get('retry-after')).toBe('60');
+});

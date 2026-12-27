@@ -1,0 +1,3 @@
+kind: Bug Fixes
+body: Search works on sites with numeric tags (one tag such as 2026 used to break every search), finds text containing quotes, apostrophes and ampersands, and ignores spaces around the query. The agents Worker's search does the same.
+time: 2026-12-27T16:42:02.9042-06:00

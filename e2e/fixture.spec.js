@@ -13,8 +13,10 @@ test.beforeAll(() => {
 	output = fs.mkdtempSync(path.join(os.tmpdir(), 'kana-fixture-'));
 
 	execFileSync('hugo', [
-		'--source', path.join(__dirname, 'fixture'),
-		'--destination', path.join(output, 'public'),
+		'--source',
+		path.join(__dirname, 'fixture'),
+		'--destination',
+		path.join(output, 'public'),
 		'--noBuildLock',
 	], { env: { ...process.env, HUGO_RESOURCEDIR: path.join(output, 'resources') }, stdio: 'pipe' });
 });
@@ -38,8 +40,8 @@ test('taxonomy and section feeds list only their own posts', () => {
 	const titles = (file) => [...read(file).matchAll(/<item>\s*<title>([^<]*)</g)].map((match) => match[1]);
 	const channel = (file) => read(file).split('<item>')[0];
 
-	expect(titles('index.xml')).toEqual(['Two', 'One', 'Images', 'Code']);
-	expect(titles('posts/index.xml')).toEqual(['Two', 'One', 'Images', 'Code']);
+	expect(titles('index.xml')).toEqual(['Two', 'One', 'Images', 'Code', 'Quotes']);
+	expect(titles('posts/index.xml')).toEqual(['Two', 'One', 'Images', 'Code', 'Quotes']);
 	expect(titles('categories/other/index.xml')).toEqual(['Two']);
 	expect(channel('categories/other/index.xml')).toContain('<link>https://example.com/sub/categories/other/</link>');
 	expect(channel('index.xml')).toContain('<link>https://example.com/sub/</link>');
@@ -90,4 +92,10 @@ test('code blocks inside lists load the highlight styles and honor trim=false', 
 	expect(html).toMatch(/css\/gruvbox\.[^"]+\.css/);
 	expect(html).toMatch(/<code class="language-bash" data-lang="bash"><span class="line"><span class="cl">\n/);
 	expect(read('posts/two/index.html')).not.toContain('css/gruvbox');
+});
+
+test('the search index holds plain text', () => {
+	const index = JSON.parse(read('index.json'));
+
+	expect(index.find((page) => page.title === 'Quotes').contents).toBe('It’s “quoted” & <plain>.\n');
 });

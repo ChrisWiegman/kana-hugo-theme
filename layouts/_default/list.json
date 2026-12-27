@@ -1,5 +1,5 @@
 {{- $index := slice -}}
 {{- range .Pages -}}
-    {{- $index = $index | append (dict "title" .Title "tags" .Params.tags "categories" .Params.categories "contents" .Plain "permalink" .RelPermalink "date" .Date) -}}
+    {{- $index = $index | append (dict "title" .Title "tags" .Params.tags "categories" .Params.categories "contents" (.Plain | htmlUnescape) "permalink" .RelPermalink "date" .Date) -}}
 {{- end -}}
 {{- $index | jsonify -}}

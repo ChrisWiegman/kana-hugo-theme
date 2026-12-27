@@ -60,12 +60,22 @@ function clampLimit(limit) {
 	return value > 0 ? Math.min(value, MAX_RESULTS) : DEFAULT_RESULTS;
 }
 
+// Lowercase, with curly quotes made straight, since Hugo curls the ones in page text.
+function normalize(value) {
+	return String(value ?? '').toLowerCase().replace(/[\u2018\u2019]/g, '\'').replace(/[\u201c\u201d]/g, '"');
+}
+
 function includes(value, needle) {
-	return typeof value === 'string' && value.toLowerCase().includes(needle);
+	return normalize(value).includes(needle);
+}
+
+// Tags and categories can be numbers (2026), a single value, or missing.
+function list(values) {
+	return [values ?? []].flat().map(String);
 }
 
 function listIncludes(values, needle) {
-	return Array.isArray(values) && values.some((value) => includes(value, needle));
+	return list(values).some((value) => includes(value, needle));
 }
 
 function markdownPath(pathname) {
@@ -80,13 +90,13 @@ function describe(page, origin) {
 		url: url.href,
 		markdownUrl: new URL(markdownPath(url.pathname), origin).href,
 		date: page.date,
-		tags: page.tags || [],
+		tags: list(page.tags),
 		excerpt: page.contents,
 	};
 }
 
 async function searchSite(env, origin, query, limit) {
-	const needle = String(query ?? '').trim().toLowerCase();
+	const needle = normalize(query).trim();
 
 	if (!needle) throw new UserError('Give a word or phrase to search for.');
 
@@ -518,18 +528,6 @@ function oneLine(value) {
 	return String(value ?? '').replace(/\s+/g, ' ').trim();
 }
 
-const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: '\'', nbsp: ' ', rsquo: '\u2019', lsquo: '\u2018', rdquo: '\u201d', ldquo: '\u201c', ndash: '\u2013', mdash: '\u2014', hellip: '\u2026' };
-
-function decodeEntities(text) {
-	return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, name) => {
-		if (name[0] !== '#') return ENTITIES[name.toLowerCase()] ?? match;
-
-		const code = name[1].toLowerCase() === 'x' ? parseInt(name.slice(2), 16) : parseInt(name.slice(1), 10);
-
-		return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match;
-	});
-}
-
 async function handleAgentSearch(request, env, origin, url) {
 	if (request.method === 'OPTIONS') return markdown(null, 204);
 
@@ -562,7 +560,7 @@ async function handleAgentSearch(request, env, origin, url) {
 	if (!results.length) lines.push('Nothing found.');
 
 	for (const r of results) {
-		lines.push(`## [${oneLine(decodeEntities(String(r.title ?? '')))}](${r.url})`, '');
+		lines.push(`## [${oneLine(r.title)}](${r.url})`, '');
 
 		const meta = [r.date && String(r.date).slice(0, 10), r.tags.length && `Tags: ${r.tags.join(', ')}`].filter(Boolean);
 
@@ -570,7 +568,7 @@ async function handleAgentSearch(request, env, origin, url) {
 
 		lines.push(`Markdown: ${r.markdownUrl}`, '');
 
-		const excerpt = oneLine(decodeEntities(String(r.excerpt ?? '')));
+		const excerpt = oneLine(r.excerpt);
 
 		if (excerpt) lines.push(excerpt.length > 300 ? `${excerpt.slice(0, 300).trimEnd()}…` : excerpt, '');
 	}
