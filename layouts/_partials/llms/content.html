@@ -2,10 +2,11 @@
   Returns a page's content as Markdown for agent-facing outputs (llms-full.txt
   and per-page Markdown). Shortcodes are rendered; Markdown is left as written.
   Root-relative links and image paths are made absolute so they still resolve
-  when the text is read outside the site.
+  when the text is read outside the site. Markdown links are written relative to
+  the site; rendered HTML already includes any subdirectory in baseURL.
 */ -}}
 {{- $base := strings.TrimSuffix "/" site.BaseURL -}}
 {{- $content := string .RenderShortcodes -}}
-{{- $content = replaceRE `\]\((/[^)\s]*)` (printf "](%s$1" $base) $content -}}
-{{- $content = replaceRE `(src|href)="(/[^"]*)"` (printf `$1="%s$2"` $base) $content -}}
+{{- $content = replaceRE `\]\((/(?:[^/)\s][^)\s]*)?)([)\s])` (printf "](%s$1$2" $base) $content -}}
+{{- $content = partial "absolute-links.html" $content -}}
 {{- return (strings.TrimSpace $content) -}}

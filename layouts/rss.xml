@@ -38,7 +38,6 @@
         <sy:updatePeriod>hourly</sy:updatePeriod>
         <sy:updateFrequency>1</sy:updateFrequency>
 
-        {{- $base := strings.TrimSuffix "/" .Site.BaseURL -}}
         {{ range $pages }}
         <item>
             <title>{{ .Title }}</title>
@@ -71,9 +70,7 @@
                 <description/>
             {{- end -}}
 
-            {{- $html := .Content -}}
-            {{- $html = replaceRE `href="(/[^"]*)"` (printf `href="%s$1"` $base) $html -}}
-            {{- $html = replaceRE `src="(/[^"]*)"`  (printf `src="%s$1"`  $base) $html -}}
+            {{- $html := partial "absolute-links.html" .Content -}}
 
             <content:encoded>{{ printf "<![CDATA[ %s ]]>" $html | safeHTML }}</content:encoded>
         </item>

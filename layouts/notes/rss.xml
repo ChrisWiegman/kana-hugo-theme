@@ -35,7 +35,6 @@
         <sy:updateFrequency>1</sy:updateFrequency>
 
         {{- $pagerSize := $.Paginator.PagerSize -}}
-        {{- $base := strings.TrimSuffix "/" site.BaseURL -}}
         {{ range $index, $page := $pages }}
         <item>
             <title>{{ $page.Title }}</title>
@@ -59,9 +58,7 @@
                 <description/>
             {{- end -}}
 
-            {{- $html := $page.Content -}}
-            {{- $html = replaceRE `href="(/[^"]*)"` (printf `href="%s$1"` $base) $html -}}
-            {{- $html = replaceRE `src="(/[^"]*)"`  (printf `src="%s$1"`  $base) $html -}}
+            {{- $html := partial "absolute-links.html" $page.Content -}}
 
             <content:encoded>{{ printf "<![CDATA[ %s ]]>" $html | safeHTML }}</content:encoded>
         </item>

@@ -59,3 +59,17 @@ test('names with special characters are escaped once', () => {
 	expect(read('index.html')).toContain('title="Tom &amp; &#34;Jo&#34; Blog" />');
 	expect(read('index.html')).toContain('title="Tom &amp; &#34;Jo&#34; Blog - Personal Notes" />');
 });
+
+test('feeds and Markdown pages make root-relative links absolute', () => {
+	const item = read('index.xml').split('<title>One</title>')[1];
+	const markdown = read('posts/one/index.md');
+
+	expect(item).toContain('<a href="https://example.com/sub/posts/two/">Second post</a>');
+	expect(item).toContain('<a href="//cdn.example.net/x">another site</a>');
+	expect(item).toMatch(/<source type="image\/avif" srcset="https:\/\/example\.com\/sub\/pixel_[^"]+\.avif"/);
+	expect(item).toMatch(/<img src="https:\/\/example\.com\/sub\/pixel_[^"]+\.webp"/);
+
+	expect(markdown).toContain('[Second post](https://example.com/sub/posts/two/)');
+	expect(markdown).toContain('[another site](//cdn.example.net/x)');
+	expect(markdown).toMatch(/<img src="https:\/\/example\.com\/sub\/pixel_[^"]+\.webp"/);
+});

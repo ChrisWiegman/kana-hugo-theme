@@ -8,6 +8,6 @@
 {{- $size := printf "%dx%d" (int (math.Round (mul $width $scale))) (int (math.Round (mul $height $scale))) -}}
 {{- $formats := partial "image-formats.html" $image -}}
 {{- $fallback := $image.Resize (printf "%s %s" $size (index $formats 0)) -}}
-{{- with after 1 $formats }}<picture>{{ range . }}<source type="image/{{ . }}" srcset="{{ ($image.Resize (printf "%s %s" $size .)).RelPermalink }}" />{{ end }}{{ end -}}
+{{- with after 1 $formats }}<picture>{{ range . }}<source type="image/{{ . }}" srcset="{{ ($image.Resize (printf "%s %s" $size .)).Permalink }}" />{{ end }}{{ end -}}
 <img src="{{ $fallback.RelPermalink }}" width="{{ $width }}" height="{{ $height }}" alt="{{ $alt }}" />
 {{- with after 1 $formats }}</picture>{{ end -}}

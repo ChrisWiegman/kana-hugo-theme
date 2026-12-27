@@ -1,0 +1,9 @@
+{{- /*
+  Returns HTML with its root-relative href and src values made absolute, so
+  they resolve when the content is read outside the site (feeds, Markdown).
+  Rendered URLs already include any subdirectory in baseURL, so only the scheme
+  and host are added. Protocol-relative URLs (//host/path) are left alone.
+*/ -}}
+{{- $base := urls.Parse site.BaseURL -}}
+{{- $origin := printf "%s://%s" $base.Scheme $base.Host -}}
+{{- return (replaceRE `(src|href)="(/(?:[^/"][^"]*)?)"` (printf `$1="%s$2"` $origin) .) -}}

@@ -5,3 +5,7 @@ categories: ["Web Development", "R&D"]
 ---
 
 The first post.
+
+[Second post](/posts/two/), [static file](/file.txt) and [another site](//cdn.example.net/x).
+
+{{< asset-image "pixel.png" "20" "20" "A square" >}}
