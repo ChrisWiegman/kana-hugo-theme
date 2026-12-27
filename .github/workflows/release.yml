@@ -26,8 +26,10 @@ jobs:
 
             - name: Read changelog
               id: changelog
+              env:
+                  VERSION: ${{ steps.vars.outputs.version }}
               run: |
-                  FILE=".changes/${{ steps.vars.outputs.version }}.md"
+                  FILE=".changes/${VERSION}.md"
                   if [ -f "$FILE" ]; then
                     {
                       echo 'content<<EOF'
@@ -41,8 +43,8 @@ jobs:
             - name: Prepare theme zip
               run: |
                 mkdir kana-hugo-theme
-                cp theme.toml LICENSE.txt README.md kana-hugo-theme/
-                cp -r archetypes assets layouts workers kana-hugo-theme/ 2>/dev/null || true
+                cp theme.toml hugo.toml LICENSE.txt README.md kana-hugo-theme/
+                cp -r archetypes assets layouts workers kana-hugo-theme/
                 zip -r kana-hugo-theme.zip kana-hugo-theme
 
             - name: Create GitHub Release
