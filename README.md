@@ -507,11 +507,20 @@ package main
 ```
 ````
 
-Features:
-- Gruvbox syntax highlighting
-- Optional filename label (`file=`)
-- Collapsible blocks (`details=true`)
-- Supports 200+ languages
+| Attribute | Default | Description |
+|---|---|---|
+| `file` | | Filename shown above the block. Its extension sets the language when the fence has none |
+| `details` | `false` | Make the block collapsible |
+| `summary` | `"Details"` | Label for a collapsible block |
+| `open` | `false` | Start a collapsible block expanded |
+| `trim` | `true` | Remove blank lines from the start and end of the code |
+
+The Gruvbox colors are CSS classes, and Hugo uses inline styles by default. Turn on classes in your site's config, since Hugo doesn't read `[markup]` settings from a theme:
+
+```toml
+[markup.highlight]
+noClasses = false
+```
 
 ## Features
 

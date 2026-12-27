@@ -61,7 +61,8 @@
 {{- $draftStyle := resources.Get "scss/drafts.scss" | css.Sass (merge $options (dict "targetPath" "css/drafts.css")) | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $draftStyle.Permalink }}" integrity="{{ $draftStyle.Data.Integrity }}" />
 {{- end }}
-{{- $codePattern := "(?m)(^|\\n)(```|~~~)|\\{\\{[%<]\\s*highlight" -}}
+{{- /* Fenced code, including fences indented or nested in lists and blockquotes, or the highlight shortcode. */ -}}
+{{- $codePattern := "(?m)^[ \\t>*+.)\\d-]*(```|~~~)|\\{\\{[%<]\\s*highlight" -}}
 {{- $needsChroma := newScratch -}}
 {{- $needsChroma.Set "value" false -}}
 {{- if not .IsHome -}}

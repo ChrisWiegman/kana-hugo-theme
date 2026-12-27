@@ -38,8 +38,8 @@ test('taxonomy and section feeds list only their own posts', () => {
 	const titles = (file) => [...read(file).matchAll(/<item>\s*<title>([^<]*)</g)].map((match) => match[1]);
 	const channel = (file) => read(file).split('<item>')[0];
 
-	expect(titles('index.xml')).toEqual(['Two', 'One', 'Images']);
-	expect(titles('posts/index.xml')).toEqual(['Two', 'One', 'Images']);
+	expect(titles('index.xml')).toEqual(['Two', 'One', 'Images', 'Code']);
+	expect(titles('posts/index.xml')).toEqual(['Two', 'One', 'Images', 'Code']);
 	expect(titles('categories/other/index.xml')).toEqual(['Two']);
 	expect(channel('categories/other/index.xml')).toContain('<link>https://example.com/sub/categories/other/</link>');
 	expect(channel('index.xml')).toContain('<link>https://example.com/sub/</link>');
@@ -82,4 +82,12 @@ test('images that cannot be resized are used as they are', () => {
 	expect(html).toContain('<img src="/sub/icon.svg" width="20" height="20" alt="An SVG" />');
 	expect(html).toContain('<img src="/sub/missing.png" width="20" height="20" alt="A missing file" />');
 	expect(read('index.xml')).not.toContain('<enclosure');
+});
+
+test('code blocks inside lists load the highlight styles and honor trim=false', () => {
+	const html = read('posts/code/index.html');
+
+	expect(html).toMatch(/css\/gruvbox\.[^"]+\.css/);
+	expect(html).toMatch(/<code class="language-bash" data-lang="bash"><span class="line"><span class="cl">\n/);
+	expect(read('posts/two/index.html')).not.toContain('css/gruvbox');
 });
