@@ -1,0 +1,3 @@
+kind: Chores
+body: 'Correct the README: Hugo doesn''t apply a theme''s default output formats unless a site merges them, and code blocks need noClasses = false for the Gruvbox colors.'
+time: 2026-12-27T16:42:26.254301-06:00

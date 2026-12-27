@@ -9,9 +9,9 @@ imageFormats = ["avif", "webp"]
 imageSizeString = "(max-width: 882px) calc(100vw - 2rem), 850px"
 
 # Output formats used for AI and agent discovery. They publish nothing unless
-# the site sets params.agents = true. Sites that define their own
-# [outputs] must add "llms"/"llmsfull"/"agentskills"/"ard"/"apicatalog"/"poppy"
-# /"mcpcard"/"agentcard" to home and "markdown" to page to use them.
+# the site sets params.agents = true. A site must also add
+# "llms"/"llmsfull"/"agentskills"/"ard"/"apicatalog"/"poppy"/"mcpcard"
+# /"agentcard" to its home [outputs] and "markdown" to page to use them.
 [mediaTypes."application/linkset+json"]
 suffixes = []
 
@@ -83,6 +83,8 @@ isPlainText = true
 notAlternative = true
 permalinkable = true
 
+# Hugo ignores a theme's [outputs] unless the site sets _merge = "shallow"
+# under its own [outputs].
 [outputs]
 home = [
   "html",

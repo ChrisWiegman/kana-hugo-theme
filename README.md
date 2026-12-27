@@ -69,7 +69,12 @@ home = ["HTML", "RSS", "JSON"]
 
 The `JSON` output on `home` is required for client-side search to work. To turn on the AI features, see [AI and Agent Discovery](#ai-and-agent-discovery).
 
-If your site doesn't set `[outputs]`, it gets the theme's defaults, which include the search index and most of the AI formats (they publish nothing until `agents = true`). A site that sets its own `[outputs]` replaces them, so it must list each format it wants.
+Hugo doesn't use a theme's `[outputs]` unless you ask it to, so list each format your site wants. To take the theme's full set instead, which includes the search index and every AI format (they publish nothing until `agents = true`), merge it:
+
+```toml
+[outputs]
+_merge = "shallow"
+```
 
 ### Theme Parameters
 
@@ -271,7 +276,7 @@ Some things work either way:
 - The library's Markdown list, which is the no-JavaScript fallback for the library page.
 - The search index (`index.json`), which the site's own search uses.
 
-With `agents = true`, each feature below also needs its own output format or setting. A site with no `[outputs]` of its own gets the theme's defaults, which include the MCP and A2A cards, which should only be published with the Worker deployed. To choose, set your own:
+With `agents = true`, each feature below also needs its own output format or setting. List the formats you want:
 
 ```toml
 [params]
@@ -282,6 +287,8 @@ home = ["HTML", "RSS", "JSON", "markdown", "llms", "llmsfull", "agentskills", "a
 page = ["HTML", "markdown"]
 # With workers/agents.mjs deployed, also add "mcpcard" and "agentcard" to home.
 ```
+
+Merging the theme's `[outputs]` instead (see [Minimal Configuration](#minimal-configuration)) turns on the MCP and A2A cards too, so only do that with the Worker deployed.
 
 `workers/agents.mjs` doesn't read the switch. If you turn `agents` off, also remove the Worker, or its routes, from your Wrangler config.
 
@@ -553,7 +560,7 @@ The site will be available at `http://localhost:1313`.
 make test
 ```
 
-Runs Playwright browser tests (Chromium) against the dev site on port 1314. Requires `hugo` on your `PATH`.
+Runs Playwright browser tests (Chromium) against the dev site on port 1314, and builds the small site in `e2e/fixture` to check cases the dev site doesn't cover. Requires `hugo` on your `PATH`.
 
 ### Linting
 
@@ -585,6 +592,7 @@ Regenerates `images/screenshot.png` (1500×1000) and `images/tn.png` (900×600) 
 │   ├── content/
 │   └── hugo.toml
 ├── e2e/                    # Playwright tests
+│   └── fixture/            # small site for edge cases, built by fixture.spec.js
 ├── images/                 # theme screenshots
 ├── layouts/
 │   ├── _default/           # generic list and JSON templates
