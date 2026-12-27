@@ -289,3 +289,22 @@ test('Search for Agents answers GET, HEAD, and QUERY with Markdown', async ({ ba
 	expect(down.status).toBe(503);
 	expect(down.headers.get('retry-after')).toBe('60');
 });
+
+test('malformed requests get an error reply, not a server error', async ({ baseURL }) => {
+	const { call, a2a, say, rpc } = await setup(baseURL);
+
+	for (const text of ['https://', '//', 'http://[']) {
+		const reply = await a2a('SendMessage', say([{ text }]));
+
+		expect(reply.result.message.parts[0].text).toBeTruthy();
+	}
+
+	expect((await a2a('SendMessage', say([null, { text: 'recent posts' }]))).result.message.parts[0].text).toMatch(/^Recent posts:/);
+	expect((await a2a('SendMessage', null)).error.code).toBe(-32602);
+	expect((await rpc('tools/call', null)).error.code).toBe(-32602);
+
+	const empty = await call([]);
+
+	expect(empty.status).toBe(400);
+	expect((await empty.json()).error.code).toBe(-32600);
+});

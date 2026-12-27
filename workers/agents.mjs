@@ -78,6 +78,14 @@ function listIncludes(values, needle) {
 	return list(values).some((value) => includes(value, needle));
 }
 
+function parseUrl(value, origin) {
+	try {
+		return new URL(value, origin);
+	} catch {
+		return null;
+	}
+}
+
 function markdownPath(pathname) {
 	return pathname.endsWith('.md') ? pathname : pathname.replace(/\/?$/, '/') + 'index.md';
 }
@@ -130,13 +138,9 @@ async function recentPosts(env, origin, limit) {
 }
 
 async function readPage(env, origin, url) {
-	let target;
+	const target = parseUrl(String(url ?? ''), origin);
 
-	try {
-		target = new URL(String(url ?? ''), origin);
-	} catch {
-		throw new UserError('That isn\'t a valid URL or path.');
-	}
+	if (!target) throw new UserError('That isn\'t a valid URL or path.');
 
 	if (target.origin !== origin) throw new UserError(`Only pages on ${origin} can be read.`);
 
@@ -186,6 +190,8 @@ async function handleRpc(request, handle) {
 
 	try {
 		if (Array.isArray(body)) {
+			if (!body.length) return json(rpcError(null, -32600, 'Invalid request'), 400);
+
 			const replies = (await Promise.all(body.map(handle))).filter(Boolean);
 
 			return replies.length ? json(replies) : json(null, 202);
@@ -267,7 +273,8 @@ const mcpTools = {
 async function handleMcpMessage(message, env, origin) {
 	if (!isRpc(message)) return rpcError(message?.id, -32600, 'Invalid request');
 
-	const { id, method, params = {} } = message;
+	const { id, method } = message;
+	const params = message.params ?? {};
 
 	// Notifications (no id) get no response.
 	if (id === undefined) return null;
@@ -365,14 +372,14 @@ function a2aVersion(request) {
 
 function messageText(message) {
 	return message.parts
-		.filter((part) => typeof part.text === 'string')
+		.filter((part) => typeof part?.text === 'string')
 		.map((part) => part.text)
 		.join('\n')
 		.trim();
 }
 
 function messageData(message) {
-	const part = message.parts.find((p) => p.data && typeof p.data === 'object');
+	const part = message.parts.find((p) => p?.data && typeof p.data === 'object');
 
 	return part ? part.data : {};
 }
@@ -392,9 +399,9 @@ function a2aIntent(message, origin) {
 	}
 
 	if (/^(https?:\/\/\S+|\/\S*)$/.test(text)) {
-		const url = new URL(text, origin);
+		const url = parseUrl(text, origin);
 
-		if (url.origin === origin) return { skill: 'read', url: url.href };
+		if (url?.origin === origin) return { skill: 'read', url: url.href };
 	}
 
 	if (/^(what'?s\s+)?(new|recent|latest)\b|\b(recent|latest|newest)\s+(posts?|articles?)\b/i.test(text)) {
@@ -456,7 +463,8 @@ function a2aMessage(version, reply, contextId) {
 async function handleA2aMessage(rpc, version, env, origin) {
 	if (!isRpc(rpc)) return rpcError(rpc?.id, -32600, 'Invalid request');
 
-	const { id, method, params = {} } = rpc;
+	const { id, method } = rpc;
+	const params = rpc.params ?? {};
 
 	if (id === undefined) return null;
 

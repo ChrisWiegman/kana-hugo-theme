@@ -1,0 +1,3 @@
+kind: Bug Fixes
+body: The agents Worker answers malformed MCP and A2A requests (an incomplete URL, null parameters or an empty batch) with a proper error instead of a 500.
+time: 2026-12-27T16:42:21.191223-06:00
