@@ -1,8 +1,8 @@
 <div class="content-categories">
     <div class="categories"> Filter Posts:
         {{ with site.GetPage "/blog" }}<a href="{{ .RelPermalink }}" class="category">All Posts</a>{{ end }}
-        {{ range $name, $taxonomy := .Site.Taxonomies.categories }}
-        <a href="{{ printf "categories/%s/" $name | relLangURL }}" class="category">{{ title $name }}</a>
+        {{ range site.Taxonomies.categories.Alphabetical }}
+        <a href="{{ .Page.RelPermalink }}" class="category">{{ .Page.LinkTitle }}</a>
         {{- end }}
     </div>
 </div>

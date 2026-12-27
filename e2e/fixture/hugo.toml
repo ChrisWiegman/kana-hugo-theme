@@ -1,0 +1,19 @@
+# A small site for the cases the dev site doesn't cover: served from a
+# subdirectory, with special characters in its names, and with taxonomy feeds.
+# e2e/fixture.spec.js builds it and checks the output.
+title = 'Tom & "Jo" Blog'
+baseURL = "https://example.com/sub/"
+theme = "kana-hugo-theme"
+themesDir = "../../.."
+
+[params]
+author = "Pat & Co"
+description = "A fixture site."
+mainSections = ["posts"]
+agents = true
+
+[outputs]
+home = ["html", "rss", "json"]
+
+[markup.highlight]
+noClasses = false

@@ -1,0 +1,3 @@
+kind: Bug Fixes
+body: Category filter links work for names with spaces or punctuation, such as "Web Development" or "R&D", which used to lead to a 404.
+time: 2026-12-27T16:40:00.8327-06:00
