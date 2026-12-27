@@ -10,6 +10,7 @@ themesDir = "../../.."
 author = "Pat & Co"
 description = "A fixture site."
 mainSections = ["posts"]
+headerIcon = "icon.svg"
 agents = true
 
 [outputs]

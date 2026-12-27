@@ -1,13 +1,14 @@
 {{- $image := "" -}}
 {{- with site.Params.headerIcon -}}
 {{- with resources.Get . -}}
-{{- $image = .Resize "40x webp icon" -}}
+{{- $image = . -}}
+{{- if reflect.IsImageResourceProcessable . }}{{ $image = .Resize "40x webp icon" }}{{ end -}}
 {{- else -}}
 {{- warnf "headerIcon %q was not found in assets/" . -}}
 {{- end -}}
 {{- end -}}
 <span class="site-title"><a href="{{ site.Home.Permalink }}">{{- with $image -}}<img
-            src="{{ .Permalink }}" width="{{ div .Width 2 }}" height="{{ div .Height 2 }}" alt="" />{{- end -}}
+            src="{{ .Permalink }}"{{ if reflect.IsImageResourceProcessable . }} width="{{ div .Width 2 }}" height="{{ div .Height 2 }}"{{ else }} height="20"{{ end }} alt="" />{{- end -}}
         {{ site.Title }}</a></span>
 <nav aria-label="Main navigation">
     <ul class="menu">

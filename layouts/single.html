@@ -23,11 +23,14 @@
             {{- with $featured_image := index .Params.images 0 -}}
             {{- $image := resources.Get $featured_image -}}
             {{- with $image -}}
-            {{- $webpSrcSet := partial "image-srcset.html" $image -}}
+            {{- /* SVGs and other formats Hugo can't resize are used as they are. */ -}}
+            {{- $canResize := reflect.IsImageResourceProcessable $image -}}
+            {{- $webpSrcSet := "" -}}
+            {{- if $canResize }}{{ $webpSrcSet = partial "image-srcset.html" $image }}{{ end -}}
             {{- $sources := "" -}}
             {{- if $webpSrcSet }}{{ $sources = partial "image-sources.html" (dict "image" $image "sizes" site.Params.imageSizeString) }}{{ end -}}
             <figure>
-                {{ with $sources }}<picture>{{ . | safeHTML }}{{ end }}<img width="{{ $image.Width }}" height="{{ $image.Height }}" src="{{ $image.RelPermalink }}" alt="{{ $.Title }}" decoding="async" fetchpriority="high"{{ if $webpSrcSet }} srcset="{{ $webpSrcSet }}" sizes="{{ site.Params.imageSizeString }}"{{ end }} />{{ with $sources }}</picture>{{ end }}
+                {{ with $sources }}<picture>{{ . | safeHTML }}{{ end }}<img{{ if $canResize }} width="{{ $image.Width }}" height="{{ $image.Height }}"{{ end }} src="{{ $image.RelPermalink }}" alt="{{ $.Title }}" decoding="async" fetchpriority="high"{{ if $webpSrcSet }} srcset="{{ $webpSrcSet }}" sizes="{{ site.Params.imageSizeString }}"{{ end }} />{{ with $sources }}</picture>{{ end }}
             </figure>
             {{- end -}}
             {{- end -}}

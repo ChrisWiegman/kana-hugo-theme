@@ -38,8 +38,8 @@ test('taxonomy and section feeds list only their own posts', () => {
 	const titles = (file) => [...read(file).matchAll(/<item>\s*<title>([^<]*)</g)].map((match) => match[1]);
 	const channel = (file) => read(file).split('<item>')[0];
 
-	expect(titles('index.xml')).toEqual(['Two', 'One']);
-	expect(titles('posts/index.xml')).toEqual(['Two', 'One']);
+	expect(titles('index.xml')).toEqual(['Two', 'One', 'Images']);
+	expect(titles('posts/index.xml')).toEqual(['Two', 'One', 'Images']);
 	expect(titles('categories/other/index.xml')).toEqual(['Two']);
 	expect(channel('categories/other/index.xml')).toContain('<link>https://example.com/sub/categories/other/</link>');
 	expect(channel('index.xml')).toContain('<link>https://example.com/sub/</link>');
@@ -72,4 +72,14 @@ test('feeds and Markdown pages make root-relative links absolute', () => {
 	expect(markdown).toContain('[Second post](https://example.com/sub/posts/two/)');
 	expect(markdown).toContain('[another site](//cdn.example.net/x)');
 	expect(markdown).toMatch(/<img src="https:\/\/example\.com\/sub\/pixel_[^"]+\.webp"/);
+});
+
+test('images that cannot be resized are used as they are', () => {
+	const html = read('posts/images/index.html');
+
+	expect(html).toMatch(/<header>[\s\S]*<img\s+src="https:\/\/example\.com\/sub\/icon\.svg" height="20" alt="" \/>[\s\S]*<\/header>/);
+	expect(html).toMatch(/<figure>\s*<img src="\/sub\/icon\.svg" alt="Images" decoding="async" fetchpriority="high" \/>/);
+	expect(html).toContain('<img src="/sub/icon.svg" width="20" height="20" alt="An SVG" />');
+	expect(html).toContain('<img src="/sub/missing.png" width="20" height="20" alt="A missing file" />');
+	expect(read('index.xml')).not.toContain('<enclosure');
 });

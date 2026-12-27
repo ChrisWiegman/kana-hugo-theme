@@ -1,0 +1,3 @@
+kind: Bug Fixes
+body: SVGs work as the header icon, as a post's featured image and in the asset-image shortcode, and asset-image accepts files it can't find in assets/. All of these used to fail the build.
+time: 2026-12-27T16:41:10.068308-06:00

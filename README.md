@@ -81,7 +81,7 @@ If your site doesn't set `[outputs]`, it gets the theme's defaults, which includ
 | `description` | string | Site description for meta tags |
 | `subtitle` | string | Subtitle appended to the homepage title tag |
 | `mainSections` | string[] | Content sections included in the homepage post list, RSS feed, search index, and JSON-LD `BlogPosting` markup |
-| `headerIcon` | string | Path (relative to `assets/`) to the icon shown in the site header. A missing file logs a warning instead of failing the build |
+| `headerIcon` | string | Path (relative to `assets/`) to the icon shown in the site header. SVGs work too. A missing file logs a warning instead of failing the build |
 | `imageSizes` | int[] | Image widths (px) to generate in srcset. Defaults to `[1700, 1420, 850, 710, 600, 300]`, which covers the 850px content column at 1x and 2x |
 | `imageFormats` | string[] | Formats to encode content images in, most preferred first. The last one is the `<img>` fallback and the others become `<picture>` `<source>`s. Defaults to `["avif", "webp"]`; set `["webp"]` for plain `<img>` tags and faster builds. GIFs only use the fallback |
 | `imageSizeString` | string | The HTML `sizes` attribute for responsive images: the image's displayed width as a CSS length (`px`, `vw`, or `calc()`, never `w`). Defaults to `"(max-width: 882px) calc(100vw - 2rem), 850px"`, which matches the theme's content column |
@@ -472,7 +472,7 @@ Modified dates in JSON-LD and the sitemap come from `.Lastmod`, which uses each 
 
 ### asset-image
 
-Inserts a responsive image from `assets/` with automatic WebP conversion.
+Inserts an image from `assets/`, converted to the formats in `params.imageFormats` (AVIF and WebP by default). SVGs, remote URLs, and files in `static/` are used as they are.
 
 ```
 {{< asset-image "images/photo.jpg" "800" "600" "Alt text" >}}
@@ -480,7 +480,7 @@ Inserts a responsive image from `assets/` with automatic WebP conversion.
 
 | Position | Parameter | Default | Description |
 |---|---|---|---|
-| 1 | `path` | — | Path relative to `assets/` |
+| 1 | `path` | — | Path relative to `assets/`, or a URL |
 | 2 | `width` | `"225"` | Displayed width in pixels (the image is generated at up to 2x for high-density screens) |
 | 3 | `height` | `"225"` | Displayed height in pixels |
 | 4 | `alt` | `""` | Alt text |
@@ -495,7 +495,7 @@ Markdown images are resolved from the page bundle first, then from `assets/`, an
 - Lazy loading (`loading="lazy"`)
 - `<figure>`/`<figcaption>` for block images with a title
 
-Images the theme cannot process (remote URLs, files in `static/`, SVGs) are rendered as a plain `<img>` instead of failing the build.
+Images the theme cannot process (remote URLs, files in `static/`, SVGs) are rendered as a plain `<img>` instead of failing the build. An SVG also works as a post's featured image.
 
 ### Code Blocks
 

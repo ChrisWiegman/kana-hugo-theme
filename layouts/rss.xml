@@ -43,9 +43,11 @@
             <title>{{ .Title }}</title>
             {{- with $featured_image := index .Params.images 0 -}}
                 {{- with resources.Get $featured_image -}}
+                    {{- if reflect.IsImageResourceProcessable . -}}
                     {{- $jpg := .Process "jpg q85" -}}
                     {{- $length := len $jpg.Content -}}
                     <enclosure url="{{ $jpg.Permalink }}" length="{{ $length }}" type="image/jpeg" />
+                    {{- end -}}
                 {{- end -}}
             {{- end -}}
             <link>{{- .Permalink | chomp -}}</link>

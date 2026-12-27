@@ -3,11 +3,21 @@
 {{- $height := .Get 2 | default "225" | int -}}
 {{- $alt := .Get 3 | default "" -}}
 {{- $image := resources.Get $src -}}
+{{- $sources := "" -}}
+{{- if and $image (reflect.IsImageResourceProcessable $image) -}}
 {{- /* Render at 2x for high-density screens, capped at the source width to avoid upscaling. */ -}}
 {{- $scale := math.Min 2 (div (float $image.Width) $width) | math.Max 1 -}}
 {{- $size := printf "%dx%d" (int (math.Round (mul $width $scale))) (int (math.Round (mul $height $scale))) -}}
 {{- $formats := partial "image-formats.html" $image -}}
-{{- $fallback := $image.Resize (printf "%s %s" $size (index $formats 0)) -}}
-{{- with after 1 $formats }}<picture>{{ range . }}<source type="image/{{ . }}" srcset="{{ ($image.Resize (printf "%s %s" $size .)).Permalink }}" />{{ end }}{{ end -}}
-<img src="{{ $fallback.RelPermalink }}" width="{{ $width }}" height="{{ $height }}" alt="{{ $alt }}" />
-{{- with after 1 $formats }}</picture>{{ end -}}
+{{- range after 1 $formats }}{{ $sources = printf `%s<source type="image/%s" srcset="%s" />` $sources . ($image.Resize (printf "%s %s" $size .)).Permalink }}{{ end -}}
+{{- $src = ($image.Resize (printf "%s %s" $size (index $formats 0))).RelPermalink -}}
+{{- else if $image -}}
+{{- /* SVGs and other formats Hugo can't resize are used as they are. */ -}}
+{{- $src = $image.RelPermalink -}}
+{{- else -}}
+{{- /* A remote URL or a file in static/. */ -}}
+{{- if not (urls.Parse $src).IsAbs }}{{ $src = $src | relURL }}{{ end -}}
+{{- end -}}
+{{- with $sources }}<picture>{{ . | safeHTML }}{{ end -}}
+<img src="{{ $src }}" width="{{ $width }}" height="{{ $height }}" alt="{{ $alt }}" />
+{{- with $sources }}</picture>{{ end -}}
