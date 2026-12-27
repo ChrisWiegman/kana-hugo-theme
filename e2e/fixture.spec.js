@@ -45,3 +45,17 @@ test('taxonomy and section feeds list only their own posts', () => {
 	expect(channel('index.xml')).toContain('<link>https://example.com/sub/</link>');
 	expect(channel('index.xml')).toContain('<title>Tom &amp; &#34;Jo&#34; Blog</title>');
 });
+
+test('names with special characters are escaped once', () => {
+	const feed = read('index.xml');
+	const notes = read('notes/index.xml');
+
+	expect(feed).toContain('<dc:creator>Pat &amp; Co</dc:creator>');
+	expect(feed).toContain('<category>R&amp;D</category>');
+	expect(notes).toContain('<dc:creator>Pat &amp; Co</dc:creator>');
+	// Descriptions hold HTML, so they're escaped as HTML and then as XML.
+	expect(notes).toContain('<description>It’s a note about “R&amp;amp;D”.</description>');
+
+	expect(read('index.html')).toContain('title="Tom &amp; &#34;Jo&#34; Blog" />');
+	expect(read('index.html')).toContain('title="Tom &amp; &#34;Jo&#34; Blog - Personal Notes" />');
+});

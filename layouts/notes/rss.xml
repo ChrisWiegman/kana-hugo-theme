@@ -50,11 +50,11 @@
             <link>{{- $notesLink | chomp -}}</link>
             <guid isPermaLink="false">{{ $page.File.Path }}</guid>
             {{- with site.Params.author }}
-            <dc:creator>{{ . | htmlEscape }}</dc:creator>
+            <dc:creator>{{ . }}</dc:creator>
             {{- end }}
             <pubDate>{{ $page.Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</pubDate>
             {{- with $page.Summary -}}
-                <description>{{ . | plainify | htmlEscape }}</description>
+                <description>{{ . | plainify | htmlUnescape | strings.TrimSpace | htmlEscape }}</description>
             {{- else -}}
                 <description/>
             {{- end -}}

@@ -52,21 +52,21 @@
             <link>{{- .Permalink | chomp -}}</link>
             <guid isPermaLink="true">{{- .Permalink | chomp -}}</guid>
             {{- with site.Params.author }}
-            <dc:creator>{{ . | htmlEscape }}</dc:creator>
+            <dc:creator>{{ . }}</dc:creator>
             {{- end }}
             {{- if .Params.categories -}}
             {{- range .Params.categories }}
-                <category>{{ . | htmlEscape }}</category>
+                <category>{{ . }}</category>
             {{- end }}
             {{- end -}}
             {{- if .Params.tags -}}
             {{- range .Params.tags }}
-                <category>{{ . | htmlEscape }}</category>
+                <category>{{ . }}</category>
             {{- end }}
             {{- end -}}
             <pubDate>{{ .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</pubDate>
             {{- with .Description -}}
-                <description>{{ . | plainify | htmlEscape }}</description>
+                <description>{{ . | plainify | htmlUnescape | strings.TrimSpace | htmlEscape }}</description>
             {{- else -}}
                 <description/>
             {{- end -}}

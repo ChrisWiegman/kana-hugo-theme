@@ -16,12 +16,12 @@
 {{- end -}}">
 {{ with .OutputFormats.Get "rss" -}}
 {{ printf `
-<link rel="%s" type="%s" href="%s" title="%s" />` .Rel .MediaType.Type .Permalink $.Site.Title | safeHTML }}
+<link rel="%s" type="%s" href="%s" title="%s" />` .Rel .MediaType.Type .Permalink (htmlEscape $.Site.Title) | safeHTML }}
 {{- end -}}
 {{ with site.GetPage "section" "notes" -}}
 {{- with .OutputFormats.Get "rss" -}}
 {{ printf `
-<link rel="%s" type="%s" href="%s" title="%s" />` .Rel .MediaType.Type .Permalink (printf "%s - Personal Notes" $.Site.Title) | safeHTML }}
+<link rel="%s" type="%s" href="%s" title="%s" />` .Rel .MediaType.Type .Permalink (printf "%s - Personal Notes" $.Site.Title | htmlEscape) | safeHTML }}
 {{- end -}}
 {{- end -}}
 <link rel="canonical" href="{{ .Permalink }}" />
