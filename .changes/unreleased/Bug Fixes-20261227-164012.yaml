@@ -1,0 +1,3 @@
+kind: Bug Fixes
+body: Section, category and tag RSS feeds list only their own posts and link to their own page. They used to repeat every post on the site.
+time: 2026-12-27T16:40:12.294521-06:00

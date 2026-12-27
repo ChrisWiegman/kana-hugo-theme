@@ -1,6 +1,8 @@
-{{- $main := site.Params.mainSections -}}
-{{- $sections := cond (reflect.IsSlice $main) $main (slice $main) -}}
-{{- $pages := (where site.RegularPages "Section" "in" $sections).ByDate.Reverse -}}
+{{- /* The home feed lists every post in mainSections; section, category, and tag feeds list only their own pages. */ -}}
+{{- $pages := partial "llms/posts.html" . -}}
+{{- if not .IsHome -}}
+{{- $pages = (cond .IsSection .RegularPagesRecursive .Pages).ByDate.Reverse -}}
+{{- end -}}
 {{- $limit := .Site.Config.Services.RSS.Limit -}}
 {{- if ge $limit 1 -}}
 {{- $pages = $pages | first $limit -}}
@@ -14,9 +16,8 @@
 >
     <channel>
         <language>{{ site.Language.Locale | default "en-US" }}</language>
-        <title>{{ if eq .Title .Site.Title }}{{ .Site.Title }}{{ else }}{{ .Site.Title }}{{ with .Title }} - {{.}}{{
-        end }}{{ end }}</title>
-        <link>{{- .Site.BaseURL -}}</link>
+        <title>{{ .Site.Title }}{{ if not .IsHome }}{{ with .Title }} - {{ . }}{{ end }}{{ end }}</title>
+        <link>{{- .Permalink -}}</link>
         {{ with .OutputFormats.Get "RSS" -}}
             <atom:link href="{{ .Permalink }}" rel="self" type="{{ .MediaType.Type }}" />
         {{- end }}

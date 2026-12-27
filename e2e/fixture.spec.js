@@ -33,3 +33,15 @@ test('category filter links point to pages that exist', () => {
 		expect(fs.existsSync(path.join(output, 'public', decodeURI(href), 'index.html'))).toBe(true);
 	}
 });
+
+test('taxonomy and section feeds list only their own posts', () => {
+	const titles = (file) => [...read(file).matchAll(/<item>\s*<title>([^<]*)</g)].map((match) => match[1]);
+	const channel = (file) => read(file).split('<item>')[0];
+
+	expect(titles('index.xml')).toEqual(['Two', 'One']);
+	expect(titles('posts/index.xml')).toEqual(['Two', 'One']);
+	expect(titles('categories/other/index.xml')).toEqual(['Two']);
+	expect(channel('categories/other/index.xml')).toContain('<link>https://example.com/sub/categories/other/</link>');
+	expect(channel('index.xml')).toContain('<link>https://example.com/sub/</link>');
+	expect(channel('index.xml')).toContain('<title>Tom &amp; &#34;Jo&#34; Blog</title>');
+});
