@@ -2,16 +2,21 @@
 {{- /* Base filename like: 12-17-test-post */ -}}
 {{- $base := path.BaseName .Name -}}
 
-{{- /* Month/day from filename */ -}}
-{{- $month := replaceRE `^([0-9]{2})-.*` `$1` $base -}}
-{{- $day   := replaceRE `^[0-9]{2}-([0-9]{2}).*` `$1` $base -}}
+{{- /* Month/day from filename, or today for any other name */ -}}
+{{- $today := now | time.In "America/Chicago" -}}
+{{- $month := $today | time.Format "01" -}}
+{{- $day := $today | time.Format "02" -}}
+{{- if findRE `^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])-` $base -}}
+  {{- $month = substr $base 0 2 -}}
+  {{- $day = substr $base 3 2 -}}
+{{- end -}}
 
 {{- /* Year from /YYYY/ in path, fallback to current year */ -}}
 {{- $year := "" -}}
 {{- with (findRE `(^|/)([0-9]{4})(/|$)` .Name 1) -}}
   {{- $year = replaceRE `(^|/)([0-9]{4})(/|$)` `$2` (index . 0) -}}
 {{- else -}}
-  {{- $year = now | time.Format "2006" -}}
+  {{- $year = $today | time.Format "2006" -}}
 {{- end -}}
 
 {{- /* Current time in Central US */ -}}
