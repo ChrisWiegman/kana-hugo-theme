@@ -1,3 +1,0 @@
-kind: Features
-body: Pages are smaller. Stylesheet links no longer carry an integrity attribute, and stylesheet file names use a shorter hash.
-time: 2026-12-30T16:36:00-06:00
