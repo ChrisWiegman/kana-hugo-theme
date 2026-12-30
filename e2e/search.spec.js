@@ -30,19 +30,36 @@ test('search query is shown as text, not markup', async ({ page }) => {
 	await expect(page.locator('#search-term b')).toHaveCount(0);
 });
 
-test('search matches quotes, numeric tags, and surrounding spaces', async ({ page }) => {
-	const entry = { categories: null, contents: '', date: '2026-01-01T00:00:00Z', kind: 'post', tags: null };
+test('search results link to dated posts', async ({ page }) => {
+	await page.goto('/search/?s=lorem');
 
-	await page.route('**/index.json', (route) => route.fulfill({
-		json: [
-			{ ...entry, title: 'Quotes', contents: 'It’s a “curly” page', permalink: '/quotes/' },
-			{ ...entry, title: 'Numeric tag', tags: [2026], permalink: '/numeric/' },
-			{ ...entry, title: 'Single tag', tags: 'solo', permalink: '/single/' },
-		],
-	}));
+	const result = page.locator('#search-results a.post').first();
 
-	for (const [query, title] of [['it\'s', 'Quotes'], ['"curly"', 'Quotes'], ['2026', 'Numeric tag'], [' solo ', 'Single tag']]) {
+	await expect(result).toHaveAttribute('href', /^\/\d{4}\/\d{2}\/[^/]+\/$/);
+	await expect(result.locator('.post-day')).toHaveText(/^[A-Z][a-z]{2} \d{1,2}, \d{4}$/);
+});
+
+test('search finds all the words in any order', async ({ page }) => {
+	await page.goto('/search/?s=' + encodeURIComponent('ipsum lorem'));
+
+	await expect(page.locator('#search-results a.post').first()).toBeVisible();
+});
+
+test('search treats straight and curly quotes as a phrase', async ({ page }) => {
+	for (const query of ['"lorem ipsum"', '“lorem ipsum”']) {
 		await page.goto('/search/?s=' + encodeURIComponent(query));
-		await expect(page.locator('#search-results .post-title')).toHaveText([title]);
+		await expect(page.locator('#search-results a.post').first()).toBeVisible();
 	}
+
+	for (const query of ['"ipsum lorem"', '“ipsum lorem”']) {
+		await page.goto('/search/?s=' + encodeURIComponent(query));
+		await expect(page.locator('#search-results')).toContainText('No matches found');
+	}
+});
+
+test('search reports when the index fails to load', async ({ page }) => {
+	await page.route('**/_search/**', (route) => route.abort());
+	await page.goto('/search/?s=lorem');
+
+	await expect(page.locator('#search-results')).toContainText('Error loading search results');
 });

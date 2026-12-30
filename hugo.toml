@@ -8,6 +8,28 @@ imageSizes = [1700, 1420, 850, 710, 600, 300]
 imageFormats = ["avif", "webp"]
 imageSizeString = "(max-width: 882px) calc(100vw - 2rem), 850px"
 
+# Hugo's built-in search, used by layouts/search.html. A site can override any
+# of these under its own [search]. "headings" is left out on purpose: it adds
+# the parent section's title to every page, so a posts section titled "Blog"
+# would make "blog" match every post. Headings are still indexed as content.
+[search]
+enable = true
+
+[search.fields]
+title = 5
+"params.tags" = 3
+"params.categories" = 3
+keywords = 3
+description = 2
+summary = 2
+content = 1
+
+[[search.includes]]
+kind = "page"
+
+[[search.excludes]]
+path = "{/books/**,/notes/**,/drafts/**,/search}"
+
 # Output formats used for AI and agent discovery. They publish nothing unless
 # the site sets params.agents = true. A site must also add
 # "llms"/"llmsfull"/"agentskills"/"ard"/"apicatalog"/"poppy"/"mcpcard"

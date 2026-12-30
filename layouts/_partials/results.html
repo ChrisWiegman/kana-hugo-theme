@@ -2,7 +2,7 @@
     <h2 class="main-header"><span>Search Results</span> {{ with site.GetPage "/blog" }}<a href="{{ .RelPermalink }}">View All</a>{{ end }}</h2>
     {{- $fallback := site.Home.RelPermalink -}}
     {{- with site.GetPage "/blog" }}{{ $fallback = .RelPermalink }}{{ end -}}
-    {{- $index := site.Home.RelPermalink -}}
-    {{- with site.Home.OutputFormats.Get "json" }}{{ $index = .RelPermalink }}{{ end }}
-    <div id="search-results" data-index="{{ $index }}" data-fallback="{{ $fallback }}"></div>
+    {{- $client := "" -}}
+    {{- with site.SearchClient }}{{ with . | minify | fingerprint }}{{ $client = .RelPermalink }}{{ end }}{{ else }}{{ warnf "The search page needs Hugo's built-in search: remove enable = false from [search] in your site config." }}{{ end }}
+    <div id="search-results" data-client="{{ $client }}" data-fallback="{{ $fallback }}"></div>
 </div>

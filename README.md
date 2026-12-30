@@ -64,12 +64,12 @@ mainSections = ["posts"]
 description  = "Your site description"
 
 [outputs]
-home = ["HTML", "RSS", "JSON"]
+home = ["HTML", "RSS"]
 ```
 
-The `JSON` output on `home` is required for client-side search to work. To turn on the AI features, see [AI and Agent Discovery](#ai-and-agent-discovery).
+To turn on the AI features, see [AI and Agent Discovery](#ai-and-agent-discovery).
 
-Hugo doesn't use a theme's `[outputs]` unless you ask it to, so list each format your site wants. To take the theme's full set instead, which includes the search index and every AI format (they publish nothing until `agents = true`), merge it:
+Hugo doesn't use a theme's `[outputs]` unless you ask it to, so list each format your site wants. To take the theme's full set instead, which includes the JSON index and every AI format (they publish nothing until `agents = true`), merge it:
 
 ```toml
 [outputs]
@@ -85,7 +85,7 @@ _merge = "shallow"
 | `identities` | string[] | Profile URLs for the author (Mastodon, GitHub, …). Emitted on the home page as `<link rel="me">` for profile verification and as `sameAs` in JSON-LD |
 | `description` | string | Site description for meta tags |
 | `subtitle` | string | Subtitle appended to the homepage title tag |
-| `mainSections` | string[] | Content sections included in the homepage post list, RSS feed, search index, and JSON-LD `BlogPosting` markup |
+| `mainSections` | string[] | Content sections included in the homepage post list, RSS feed, JSON index, and JSON-LD `BlogPosting` markup |
 | `headerIcon` | string | Path (relative to `assets/`) to the icon shown in the site header. SVGs work too. A missing file logs a warning instead of failing the build |
 | `imageSizes` | int[] | Image widths (px) to generate in srcset. Defaults to `[1700, 1420, 850, 710, 600, 300]`, which covers the 850px content column at 1x and 2x |
 | `imageFormats` | string[] | Formats to encode content images in, most preferred first. The last one is the `<img>` fallback and the others become `<picture>` `<source>`s. Defaults to `["avif", "webp"]`; set `["webp"]` for plain `<img>` tags and faster builds. GIFs only use the fallback |
@@ -258,7 +258,30 @@ layout = "search"
 +++
 ```
 
-The search index is built from the JSON output on the homepage and runs entirely client-side — no server required. It searches post titles, categories, tags, and body content.
+Search uses [Hugo's built-in search](https://gohugo.io/configuration/search/) and runs entirely client-side, with no server required. It covers the full text of every page plus titles, descriptions, tags, and categories, matches word variations, and finds exact phrases in quotes. The theme turns it on for you, and no `[outputs]` entry is needed.
+
+Pages in the `books`, `notes`, and `drafts` sections and the search page itself are left out. To change that, or how fields are weighted, set the matching key under `[search]` in your site's config. Your value replaces the theme's:
+
+```toml
+[[search.excludes]]
+path = "{/books/**,/notes/**,/drafts/**,/search,/private/**}"
+```
+
+The search page loads a module script and fetches its index from `/_search/`, so a Content Security Policy needs `script-src 'self'` and `connect-src 'self'`. Every file there except `meta.json` has a hash in its name, so you can cache the rest for a long time. For Cloudflare, add to `static/_headers`:
+
+```
+/_search/client.*
+  Cache-Control: public, max-age=31536000, immutable
+
+/_search/c_*
+  Cache-Control: public, max-age=31536000, immutable
+
+/_search/m_*
+  Cache-Control: public, max-age=31536000, immutable
+
+/_search/r_*
+  Cache-Control: public, max-age=31536000, immutable
+```
 
 ## AI and Agent Discovery
 
@@ -274,7 +297,7 @@ With `agents` unset or `false`, the theme publishes none of these files, even if
 Some things work either way:
 - The `robots.txt` AI rules (`blockAgents` and content signals), because they limit what AI crawlers do.
 - The library's Markdown list, which is the no-JavaScript fallback for the library page.
-- The search index (`index.json`), which the site's own search uses.
+- The JSON index (`index.json`), if `"json"` is in `outputs.home`. The site's own search doesn't use it, but the agents Worker does.
 
 With `agents = true`, each feature below also needs its own output format or setting. List the formats you want:
 
@@ -532,7 +555,7 @@ noClasses = false
 ## Features
 
 - **Dark theme** — warm Gruvbox-inspired palette
-- **Client-side search** — no server needed; indexes title, tags, categories, and content
+- **Client-side search** — no server needed; Hugo's built-in search over titles, tags, categories, and full text
 - **Reading library** — filterable, sortable book list with statistics
 - **Notes** — short-form content with its own RSS feed
 - **Responsive images** — automatic AVIF and WebP conversion, srcset generation, lazy loading
@@ -586,7 +609,7 @@ Regenerates `images/screenshot.png` (1500×1000) and `images/tn.png` (900×600) 
 │   │   └── SKILL.md        # agent skill template for the Agent Skills index
 │   ├── scripts/
 │   │   ├── library.js      # book list loading, filtering, and sorting
-│   │   └── search.js       # client-side search
+│   │   └── search.js       # search results page
 │   └── scss/               # component-based stylesheets
 ├── dev/                    # local development site
 │   ├── content/
@@ -595,6 +618,7 @@ Regenerates `images/screenshot.png` (1500×1000) and `images/tn.png` (900×600) 
 │   └── fixture/            # small site for edge cases, built by fixture.spec.js
 ├── images/                 # theme screenshots
 ├── layouts/
+│   ├── _build/             # adds dates to Hugo's search index
 │   ├── _default/           # generic list and JSON templates
 │   ├── _markup/            # image and code block render hooks
 │   ├── blog/               # blog archive template
@@ -613,7 +637,7 @@ Regenerates `images/screenshot.png` (1500×1000) and `images/tn.png` (900×600) 
 │   ├── home.llms.txt       # llms.txt
 │   ├── home.markdown.md    # Markdown version of the homepage
 │   ├── home.llmsfull.txt   # llms-full.txt
-│   ├── index.json          # client-side search index
+│   ├── index.json          # JSON index of posts and pages, for agents
 │   ├── rss.xml
 │   ├── search.html
 │   ├── single.html

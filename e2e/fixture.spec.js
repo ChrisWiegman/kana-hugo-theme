@@ -99,3 +99,16 @@ test('the search index holds plain text', () => {
 
 	expect(index.find((page) => page.title === 'Quotes').contents).toBe('It’s “quoted” & <plain>.\n');
 });
+
+test('Hugo\'s search index covers posts but not notes or the search page', () => {
+	const html = read('search/index.html');
+	const client = html.match(/data-client="?\/sub\/(_search\/client[^" >]+)/);
+	const index = JSON.parse(read('_search/meta.json'));
+	const urls = index.pages.map(([url]) => url);
+
+	expect(client).not.toBeNull();
+	expect(fs.existsSync(path.join(output, 'public', client[1]))).toBe(true);
+	expect(urls.some((url) => url.endsWith('/posts/quotes/'))).toBe(true);
+	expect(urls.filter((url) => /\/(notes|search)\//.test(url))).toEqual([]);
+	expect(JSON.stringify(index)).toContain('"2026"');
+});

@@ -1,0 +1,4 @@
+{{- /* Adds each page's date to Hugo's search index, for the search results list. */ -}}
+{{- $meta := dict -}}
+{{- if not .Date.IsZero }}{{ $meta = dict "date" (.Date.Format "2006-01-02T15:04:05Z07:00") }}{{ end -}}
+{{- return $meta -}}

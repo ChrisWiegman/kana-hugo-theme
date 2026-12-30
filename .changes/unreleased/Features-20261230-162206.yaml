@@ -1,0 +1,3 @@
+kind: Features
+body: Search uses Hugo's built-in search. It covers the full text of posts instead of the first 500 characters, finds words in any order, ranks results better, and supports phrases in quotes. The search page no longer needs the JSON output on home.
+time: 2026-12-30T22:22:06Z
