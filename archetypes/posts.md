@@ -13,8 +13,8 @@
 
 {{- /* Year from /YYYY/ in path, fallback to current year */ -}}
 {{- $year := "" -}}
-{{- with (findRE `(^|/)([0-9]{4})(/|$)` .Name 1) -}}
-  {{- $year = replaceRE `(^|/)([0-9]{4})(/|$)` `$2` (index . 0) -}}
+{{- with findRESubmatch `(?:^|/)([0-9]{4})/` (path.Clean .File.Dir | printf "%s/") -}}
+  {{- $year = index . 0 1 -}}
 {{- else -}}
   {{- $year = $today | time.Format "2006" -}}
 {{- end -}}
