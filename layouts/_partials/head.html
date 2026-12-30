@@ -53,21 +53,21 @@
 {{- if and .IsPage (eq .Section "notes") }}
 <meta name="robots" content="noindex, follow" />
 {{- end }}
-{{- /* Each stylesheet compiles to its own css/<name>.css so the fingerprinted files are distinguishable. */}}
+{{- /* Each stylesheet compiles to its own css/<name>.css so the fingerprinted files are distinguishable. The hash only busts caches, so it is md5 to keep the name short, and same-origin files need no integrity attribute. */}}
 {{ $options := (dict "outputStyle" "compressed" "transpiler" "dartsass") }}
-{{ $style := resources.Get "scss/main.scss" | css.Sass (merge $options (dict "targetPath" "css/main.css")) | minify | fingerprint }}
-<link rel="stylesheet" href="{{ $style.Permalink }}" integrity="{{ $style.Data.Integrity }}" />
+{{ $style := resources.Get "scss/main.scss" | css.Sass (merge $options (dict "targetPath" "css/main.css")) | minify | fingerprint "md5" }}
+<link rel="stylesheet" href="{{ $style.Permalink }}" />
 {{- if and hugo.IsDevelopment .IsHome }}
-{{- $draftStyle := resources.Get "scss/drafts.scss" | css.Sass (merge $options (dict "targetPath" "css/drafts.css")) | minify | fingerprint }}
-<link rel="stylesheet" href="{{ $draftStyle.Permalink }}" integrity="{{ $draftStyle.Data.Integrity }}" />
+{{- $draftStyle := resources.Get "scss/drafts.scss" | css.Sass (merge $options (dict "targetPath" "css/drafts.css")) | minify | fingerprint "md5" }}
+<link rel="stylesheet" href="{{ $draftStyle.Permalink }}" />
 {{- end }}
 {{- /* Fenced code, including fences indented or nested in lists and blockquotes, or the highlight shortcode. */ -}}
 {{- $codePattern := "(?m)^[ \\t>*+.)\\d-]*(```|~~~)|\\{\\{[%<]\\s*highlight" -}}
 {{- $needsChroma := newScratch -}}
 {{- $needsChroma.Set "value" false -}}
 {{- if not .IsHome -}}
-{{- $pageStyle := resources.Get "scss/page.scss" | css.Sass (merge $options (dict "targetPath" "css/page.css")) | minify | fingerprint -}}
-<link rel="stylesheet" href="{{ $pageStyle.Permalink }}" integrity="{{ $pageStyle.Data.Integrity }}" />
+{{- $pageStyle := resources.Get "scss/page.scss" | css.Sass (merge $options (dict "targetPath" "css/page.css")) | minify | fingerprint "md5" -}}
+<link rel="stylesheet" href="{{ $pageStyle.Permalink }}" />
 {{- if .IsPage -}}
 {{- $needsChroma.Set "value" (gt (len (findRE $codePattern .RawContent 1)) 0) -}}
 {{- else if and (eq .Kind "section") (eq .Section "notes") -}}
@@ -80,22 +80,22 @@
 {{- $needsChroma.Set "value" (gt (len (findRE $codePattern .RawContent 1)) 0) -}}
 {{- end -}}
 {{- if $needsChroma.Get "value" -}}
-{{- $highlightStyle := resources.Get "scss/gruvbox.scss" | css.Sass (merge $options (dict "targetPath" "css/gruvbox.css")) | minify | fingerprint -}}
-<link rel="stylesheet" href="{{ $highlightStyle.Permalink }}" integrity="{{ $highlightStyle.Data.Integrity }}" />
+{{- $highlightStyle := resources.Get "scss/gruvbox.scss" | css.Sass (merge $options (dict "targetPath" "css/gruvbox.css")) | minify | fingerprint "md5" -}}
+<link rel="stylesheet" href="{{ $highlightStyle.Permalink }}" />
 {{- end -}}
 {{- end -}}
 {{- if and (eq .Kind "section") (eq .Section "notes") -}}
-{{- $notesStyle := resources.Get "scss/notes.scss" | css.Sass (merge $options (dict "targetPath" "css/notes.css")) | minify | fingerprint -}}
-<link rel="stylesheet" href="{{ $notesStyle.Permalink }}" integrity="{{ $notesStyle.Data.Integrity }}" />
+{{- $notesStyle := resources.Get "scss/notes.scss" | css.Sass (merge $options (dict "targetPath" "css/notes.css")) | minify | fingerprint "md5" -}}
+<link rel="stylesheet" href="{{ $notesStyle.Permalink }}" />
 {{- end -}}
 {{- if eq .Type "library" -}}
-{{- $libraryStyle := resources.Get "scss/library.scss" | css.Sass (merge $options (dict "targetPath" "css/library.css")) | minify | fingerprint -}}
-<link rel="stylesheet" href="{{ $libraryStyle.Permalink }}" integrity="{{ $libraryStyle.Data.Integrity }}" />
+{{- $libraryStyle := resources.Get "scss/library.scss" | css.Sass (merge $options (dict "targetPath" "css/library.css")) | minify | fingerprint "md5" -}}
+<link rel="stylesheet" href="{{ $libraryStyle.Permalink }}" />
 {{- end -}}
 {{- /* Optional site stylesheet: a site that adds assets/scss/site.scss gets it on every page, so it can style its own content without inline styles. */ -}}
 {{- with resources.Get "scss/site.scss" -}}
-{{- $siteStyle := . | css.Sass (merge $options (dict "targetPath" "css/site.css")) | minify | fingerprint -}}
-<link rel="stylesheet" href="{{ $siteStyle.Permalink }}" integrity="{{ $siteStyle.Data.Integrity }}" />
+{{- $siteStyle := . | css.Sass (merge $options (dict "targetPath" "css/site.css")) | minify | fingerprint "md5" -}}
+<link rel="stylesheet" href="{{ $siteStyle.Permalink }}" />
 {{- end -}}
 <link rel="icon" type="image/x-icon" href="{{ "/favicon.ico" | absURL }}" />
 {{- if isset .Site.Params "mobilewebapptitle" -}}
