@@ -1,0 +1,3 @@
+kind: Breaking Changes
+body: Require Hugo 0.173.2 or later, the first release with everything the new search needs.
+time: 2026-12-30T22:22:06Z

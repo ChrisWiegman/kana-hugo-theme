@@ -1,7 +1,7 @@
 [module]
 [module.hugoVersion]
 extended = true
-min = "0.172.0"
+min = "0.173.2"
 
 [params]
 imageSizes = [1700, 1420, 850, 710, 600, 300]

@@ -39,8 +39,9 @@ jobs:
             fail-fast: false
             matrix:
                 # The first is the minimum: keep it in sync with min_version in
-                # theme.toml and hugo.toml. The last is the newest release.
-                hugo: ["0.172.0", "0.173.2"]
+                # theme.toml and hugo.toml. Add the newest release after it
+                # once there is one.
+                hugo: ["0.173.2"]
 
         name: test (Hugo ${{ matrix.hugo }})
 

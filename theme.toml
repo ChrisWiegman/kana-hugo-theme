@@ -6,7 +6,7 @@ homepage = "https://kana.sh"
 demosite = "https://chriswiegman.com"
 tags = ["blog", "minimal", "dark", "ai"]
 features = ["search", "AI ready"]
-min_version = "0.172.0"
+min_version = "0.173.2"
 
 # If the theme has a single author
 [author]
