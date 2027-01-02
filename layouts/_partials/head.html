@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#1a1816" />
 {{- $siteTitle := .Site.Title -}}
-{{- $description := cond .IsHome (site.Params.description | default "") (partial "description.html" .) -}}
+{{- $description := partial "description.html" . -}}
 {{- $is404 := eq .Kind "404" -}}
 {{- if .IsHome -}}
 <title>{{ $siteTitle }}{{ if isset .Site.Params "subtitle" }} - {{ .Site.Params.Subtitle }}{{- end -}}</title>
@@ -108,8 +108,12 @@
 <meta name="fediverse:creator" content="{{ .Site.Params.FediverseCreator }}" />
 {{- end -}}
 {{- if not $is404 -}}
-{{- if .Site.Params.OpenGraph -}}
-{{- partial "opengraph.html" . -}}
+{{- if site.Params.OpenGraph }}
+{{- with $description }}
+<meta property="og:description" content="{{ . }}" />
+{{- end }}
+{{- /* Hugo's template has its own idea of the description, so it's replaced. */}}
+{{ partial "opengraph.html" . | replaceRE `<meta property="og:description"[^>]*>\s*` "" | safeHTML }}
 {{- end -}}
 {{- if .Site.Params.TwitterCards -}}
 {{- partial "twitter_cards.html" . -}}

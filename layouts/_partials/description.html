@@ -1,9 +1,13 @@
 {{- /*
   Returns a page's one-line description for its meta tags, JSON-LD, and llms.txt:
-  its own description, or else the start of its text. Empty when there is nothing to say.
+  its own description, or else the site's (home) or the start of its text. Empty when there is nothing to say.
 */ -}}
 {{- $text := strings.TrimSpace .Description -}}
 {{- if not $text -}}
+{{- if .IsHome -}}
+{{- $text = site.Params.description | default "" -}}
+{{- else -}}
 {{- $text = .Summary | plainify | htmlUnescape | truncate 160 -}}
+{{- end -}}
 {{- end -}}
 {{- return (replaceRE `\s+` " " $text | strings.TrimSpace) -}}
