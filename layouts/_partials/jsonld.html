@@ -77,7 +77,9 @@
 {{- $items := slice -}}
 {{- range $i, $book := sort (.Resources.ByType "page") "Title" -}}
 {{- $node := dict "@type" "Book" "name" $book.Title -}}
-{{- with $book.Params.author }}{{ $node = merge $node (dict "author" (dict "@type" "Person" "name" .)) }}{{ end -}}
+{{- $authors := slice -}}
+{{- range partial "clean-list.html" $book.Params.author }}{{ $authors = $authors | append (dict "@type" "Person" "name" .) }}{{ end -}}
+{{- with $authors }}{{ $node = merge $node (dict "author" (cond (eq (len .) 1) (index . 0) .)) }}{{ end -}}
 {{- with $book.Params.reference.isbn }}{{ $node = merge $node (dict "isbn" .) }}{{ end -}}
 {{- with partial "books/rating.html" $book -}}
 {{- $review := dict "@type" "Review" "reviewRating" (dict "@type" "Rating" "ratingValue" . "bestRating" 5 "worstRating" 1) -}}

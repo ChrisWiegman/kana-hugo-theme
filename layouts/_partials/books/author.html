@@ -1,0 +1,2 @@
+{{- /* Returns a book's author as one string; a list of authors is joined with commas. */ -}}
+{{- return (replaceRE `\s+` " " (delimit (partial "clean-list.html" .Params.author) ", ")) -}}

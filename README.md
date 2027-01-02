@@ -247,8 +247,8 @@ Front matter:
 
 ```toml
 title    = "Book Title"
-author   = "Author Name"
-rating   = 4                # 0 (not rated) to 5
+author   = "Author Name"    # or a list: ["First Author", "Second Author"]
+rating   = 4                # 0 (not rated) to 5; half stars are rounded up on the page
 
 finished = ["2024-10-23"]   # multiple dates supported for re-reads
 

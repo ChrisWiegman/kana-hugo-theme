@@ -20,7 +20,7 @@
 			{{- $title := $book.Title -}}
 			{{- $titleKey := lower (trim $title " ") -}}
 
-			{{- $author := default "" $book.Params.author -}}
+			{{- $author := partial "books/author.html" $book -}}
 			{{- $authorKey := lower (trim $author " ") -}}
 
 			{{- $rating := int (math.Round (partial "books/rating.html" $book)) -}}

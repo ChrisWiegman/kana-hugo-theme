@@ -173,15 +173,18 @@ test('front matter in unusual shapes neither breaks the build nor gets lost', ()
 	const books = JSON.parse(read(read('library/index.html').match(/data-books-url="\/sub\/([^"]+)"/)[1]));
 	const book = (title) => books.find((item) => item.title === title);
 
+	// The post has a type of its own, but it is in mainSections, so it's listed everywhere.
 	expect(post).toContain('<a href="/sub/tags/solo/">solo</a>');
 	expect(post).toContain('<time ');
-	// The post has a type of its own, but it is in mainSections, so it's listed everywhere.
 	expect(read('index.html')).toContain('href="/sub/posts/shapes/"');
 	expect(JSON.parse(read('index.json')).find((page) => page.title === 'Shapes')).toMatchObject({ kind: 'post', tags: ['solo'], categories: [] });
 
+	expect(book('Twice')).toMatchObject({ author: 'Ann, Bob', rating: 5, dates: ['01 Jun, 2024', '01 Jan, 2024'] });
 	expect(book('Over')).toMatchObject({ rating: 5, dates: ['05 May, 2023'] });
 	expect(book('Greek').dates).toEqual([]);
 	expect(book('Bad date')).toMatchObject({ rating: 4, dates: [] });
+	expect(read('library/index.md')).toContain('- Twice by Ann, Bob — 4.5/5 — finished 2024-01-01, 2024-06-01\n');
+	expect(read('library/index.md')).toContain('- Over by Cat — 5/5 — finished 2023-05-05\n');
 });
 
 test('undated posts and notes are labelled, not dated to year 1', () => {
