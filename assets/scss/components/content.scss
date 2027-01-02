@@ -35,7 +35,8 @@ main {
           vertical-align: middle;
         }
 
-        a:hover {
+        a:hover,
+        a[aria-current] {
           border-color: $primary;
           color: $primary;
         }

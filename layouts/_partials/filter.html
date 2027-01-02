@@ -1,8 +1,15 @@
+{{- $current := .RelPermalink -}}
+{{- $terms := slice -}}
+{{- range site.Taxonomies.categories.Alphabetical }}{{ if .Page.RelPermalink }}{{ $terms = $terms | append .Page }}{{ end }}{{ end -}}
+{{- with $terms -}}
 <div class="content-categories">
-    <div class="categories"> Filter Posts:
-        {{ with site.GetPage "/blog" }}<a href="{{ .RelPermalink }}" class="category">All Posts</a>{{ end }}
-        {{ range site.Taxonomies.categories.Alphabetical }}
-        <a href="{{ .Page.RelPermalink }}" class="category">{{ .Page.LinkTitle }}</a>
+    <div class="categories">Filter Posts:
+        {{- with site.GetPage "/blog" }}
+        <a{{ if eq .RelPermalink $current }} aria-current="page"{{ end }} href="{{ .RelPermalink }}" class="category">All Posts</a>
+        {{- end }}
+        {{- range . }}
+        <a{{ if eq .RelPermalink $current }} aria-current="page"{{ end }} href="{{ .RelPermalink }}" class="category">{{ .LinkTitle }}</a>
         {{- end }}
     </div>
 </div>
+{{- end -}}

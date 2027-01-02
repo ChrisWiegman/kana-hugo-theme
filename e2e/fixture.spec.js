@@ -161,6 +161,13 @@ test('posts with an image allow large previews', () => {
 	expect(meta('posts/two/index.html', 'robots')).toBeUndefined();
 });
 
+test('the blog page links to the categories', () => {
+	const html = read('blog/index.html');
+
+	expect(html).toContain('<a aria-current="page" href="/sub/blog/" class="category">All Posts</a>');
+	expect(html).toContain('<a href="/sub/categories/other/" class="category">Other</a>');
+});
+
 test('front matter in unusual shapes neither breaks the build nor gets lost', () => {
 	const post = read('posts/shapes/index.html');
 	const books = JSON.parse(read(read('library/index.html').match(/data-books-url="\/sub\/([^"]+)"/)[1]));

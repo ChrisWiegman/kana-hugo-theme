@@ -175,6 +175,20 @@ categories = ["Category"]
 tags       = ["tag-one", "tag-two"]
 ```
 
+### Blog Page
+
+The blog page lists every post by year, with links to your categories. Add a `content/blog.md` page to activate it:
+
+```toml
++++
+title  = "Blog"
+type   = "blog"
+layout = "blog"
++++
+```
+
+The theme's "View All" links point to it.
+
 ### Notes
 
 Short-form content with its own paginated archive and RSS feed at `/notes/index.xml`. Notes are grouped by year.
