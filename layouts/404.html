@@ -3,8 +3,8 @@
     <div class="container">
         <div class="content-header">
             <h1 class="post-title p-name">Content not found.</h1>
-            <p>The URL you're looking for was not found on this site. Please use the form below to find the content
-                you're looking for.</p>
+            <p>The URL you're looking for was not found on this site.{{ if partialCached "search-page.html" . }} Please use the form below to find the content
+                you're looking for.{{ end }}</p>
         </div>
 
         {{ partial "form.html" . }}

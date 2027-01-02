@@ -29,7 +29,7 @@
 {{- $website = merge $website (dict "inLanguage" $lang) -}}
 {{- with $description }}{{ $website = merge $website (dict "description" .) }}{{ end -}}
 {{- with $person }}{{ $website = merge $website (dict "publisher" (dict "@id" $personID)) }}{{ end -}}
-{{- with site.GetPage "/search" -}}
+{{- with partialCached "search-page.html" . -}}
 {{- $website = merge $website (dict "potentialAction" (dict
   "@type" "SearchAction"
   "target" (dict "@type" "EntryPoint" "urlTemplate" (printf "%s?s={search_term_string}" .Permalink))

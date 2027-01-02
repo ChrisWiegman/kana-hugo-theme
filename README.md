@@ -271,7 +271,7 @@ layout = "search"
 
 Search uses [Hugo's built-in search](https://gohugo.io/configuration/search/) and runs entirely client-side, with no server required. It covers the full text of every page plus titles, descriptions, tags, and categories, matches word variations, and finds exact phrases in quotes. The theme turns it on for you, and no `[outputs]` entry is needed.
 
-The search page itself is marked `noindex` and left out of the sitemap.
+The search page itself is marked `noindex` and left out of the sitemap, and the theme's search forms only appear when it exists.
 
 Pages in the `books`, `notes`, and `drafts` sections and the search page are left out of the results. To change that, or how fields are weighted, set the matching key under `[search]` in your site's config. Your value replaces the theme's:
 

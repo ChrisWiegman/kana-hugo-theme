@@ -4,6 +4,9 @@
 		{{- $books := slice -}}
 		{{- with site.GetPage "books" -}}
 			{{- $books = .Resources.ByType "page" -}}
+			{{- if ne .BundleType "leaf" -}}
+				{{- warnf "The library is empty because content/books has no index.md. Add one with headless: true in its front matter." -}}
+			{{- end -}}
 		{{- else -}}
 			{{- warnf "The library layout requires a content/books section; none was found." -}}
 		{{- end -}}

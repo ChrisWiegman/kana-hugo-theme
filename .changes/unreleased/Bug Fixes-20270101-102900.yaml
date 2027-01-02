@@ -1,0 +1,3 @@
+kind: Bug Fixes
+body: The library warns when content/books has no index.md, and search forms are left out of sites without a search page.
+time: 2027-01-01T10:29:00.000000-06:00

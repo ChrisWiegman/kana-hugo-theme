@@ -1,0 +1,8 @@
+{{- /* Returns the site's search page, or false if it has none. Cache it with partialCached. */ -}}
+{{- $page := false -}}
+{{- with site.GetPage "/search" -}}
+{{- $page = . -}}
+{{- else -}}
+{{- range first 1 (where site.RegularPages "Layout" "search") }}{{ $page = . }}{{ end -}}
+{{- end -}}
+{{- return $page -}}
