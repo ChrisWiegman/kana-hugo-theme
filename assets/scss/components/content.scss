@@ -60,6 +60,22 @@ main {
         margin: 2.5em 0;
       }
 
+      // Wide content scrolls or shrinks instead of stretching the page.
+      pre,
+      .table,
+      > table {
+        overflow-x: auto;
+      }
+
+      > table {
+        display: block;
+      }
+
+      iframe,
+      video {
+        max-width: 100%;
+      }
+
       .highlight {
         overflow-x: auto;
 

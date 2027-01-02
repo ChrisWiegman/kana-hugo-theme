@@ -554,6 +554,10 @@ Markdown images are resolved from the page bundle first, then from `assets/`, an
 
 Images the theme cannot process (remote URLs, files in `static/`, SVGs) are rendered as a plain `<img>` instead of failing the build. An SVG also works as a post's featured image.
 
+### Tables
+
+Tables wider than the page scroll sideways inside a `<div class="table">`, and remain ordinary tables for screen readers.
+
 ### Code Blocks
 
 Code blocks support extra attributes:
@@ -647,7 +651,7 @@ Regenerates `images/screenshot.png` (1500×1000) and `images/tn.png` (900×600) 
 ├── layouts/
 │   ├── _build/             # adds dates to Hugo's search index
 │   ├── _default/           # generic list and JSON templates
-│   ├── _markup/            # image and code block render hooks
+│   ├── _markup/            # image, table, and code block render hooks
 │   ├── blog/               # blog archive template
 │   ├── library/            # reading library template
 │   ├── notes/              # notes archive and RSS feed

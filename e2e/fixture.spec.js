@@ -4,7 +4,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { test, expect } = require('@playwright/test');
 
-/* global DOMParser -- used inside functions that run in the browser */
+/* global document, DOMParser -- used inside functions that run in the browser */
 
 // Builds e2e/fixture once and checks the files it publishes.
 let output;
@@ -250,6 +250,15 @@ test.describe('in a browser', () => {
 				? route.fulfill({ body: fs.readFileSync(file), contentType: types[path.extname(file).slice(1)] })
 				: route.fulfill({ status: 404, body: '' });
 		});
+	});
+
+	test('nothing is wider than a phone screen', async ({ page }) => {
+		await page.setViewportSize({ width: 320, height: 700 });
+
+		for (const file of ['', 'blog/', 'search/?s=second', 'posts/shapes/', 'library/', 'notes/']) {
+			await page.goto(url(file));
+			expect(await page.evaluate(() => document.documentElement.scrollWidth), file).toBe(320);
+		}
 	});
 
 	test('a long menu wraps inside the header, and anchors stop below it', async ({ page }) => {

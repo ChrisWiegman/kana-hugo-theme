@@ -1,0 +1,3 @@
+kind: Bug Fixes
+body: Long words, wide tables, code, embeds and the search form no longer make pages scroll sideways on phones.
+time: 2027-01-01T10:20:00.000000-06:00
