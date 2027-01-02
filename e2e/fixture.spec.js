@@ -281,6 +281,13 @@ test('feeds survive "]]>" in a post or note, and code keeps its first line\'s in
 	expect(read('posts/shapes/index.md')).toContain('[ref]: https://example.com/sub/file.txt');
 });
 
+test('the agent skill\'s front matter is valid YAML', () => {
+	const skill = read('.well-known/agent-skills/tom-jo-blog/SKILL.md');
+	const values = [...skill.split('---')[1].matchAll(/^\w+: (.*)$/gm)].map((match) => JSON.parse(match[1]));
+
+	expect(values).toEqual(['tom-jo-blog', 'Read this site: posts, notes, and more.']);
+});
+
 test.describe('in a browser', () => {
 	const types = { css: 'text/css', html: 'text/html', js: 'text/javascript', json: 'application/json', svg: 'image/svg+xml' };
 	const url = (file) => `https://example.com/sub/${file}`;

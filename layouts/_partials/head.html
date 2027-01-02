@@ -42,7 +42,7 @@
 {{- end }}
 {{- with and (partial "agents/enabled.html" .) (.OutputFormats.Get "ard") }}
 <link rel="ard" type="application/json" href="{{ .Permalink }}" />
-<link rel="ai-catalog" type="application/json" href="{{ "/.well-known/ai-catalog.json" | absURL }}" />
+<link rel="ai-catalog" type="application/json" href="{{ ".well-known/ai-catalog.json" | absLangURL }}" />
 {{- end }}
 {{- with and (partial "agents/enabled.html" .) (.OutputFormats.Get "apicatalog") }}
 <link rel="api-catalog" type="application/linkset+json" href="{{ .Permalink }}" />

@@ -383,7 +383,7 @@ Add `"agentskills"` to `outputs.home` to publish an [Agent Skills discovery inde
 
 ```toml
 [params.agentSkills]
-name                = "my-site"   # skill name (default: the site title, lowercased with hyphens)
+name                = "my-site"   # skill name (default: the site title, lowercased with hyphens; "site-<language>" if it has no Latin letters or digits)
 description         = "..."       # one-line skill description (default: generated from the site title and URL)
 markdownNegotiation = true        # tell agents they can request Markdown with Accept: text/markdown (default false)
 ```
@@ -410,6 +410,8 @@ Serve both files with `Access-Control-Allow-Origin: *` (see [Headers for discove
 ### API catalog and OpenAPI description
 
 Add `"apicatalog"` to `outputs.home` to publish an [RFC 9727](https://www.rfc-editor.org/rfc/rfc9727) API catalog at `/.well-known/api-catalog` and the OpenAPI 3.1 description it links to at `/openapi.json`. The "API" is the site's static files: the search index, Markdown pages, llms.txt, the feeds, and the sitemap, all read-only with no authentication. The catalog's `service-doc` link points to the agent skill, or to llms.txt if the skill is off. The home page gets `<link rel="api-catalog">`.
+
+On a multilingual site, each language's catalog, `openapi.json`, and `ai-catalog.json` are published under that language's path, next to its other files.
 
 The catalog file has no extension, so your host must serve it as `application/linkset+json`.
 

@@ -29,9 +29,11 @@ link = "/license/"
 [params.social]
 twitter = "pat"
 
+[params.agentSkills]
+description = "Read this site: posts, notes, and more."
 
 [outputs]
-home = ["html", "rss", "json", "llms"]
+home = ["html", "rss", "json", "llms", "agentskills"]
 page = ["html", "markdown"]
 
 [markup.highlight]

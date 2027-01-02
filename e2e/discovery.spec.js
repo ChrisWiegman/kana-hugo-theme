@@ -101,7 +101,7 @@ test('agent skills index lists a skill whose digest matches the file', async ({ 
 
 	const text = body.toString();
 
-	expect(text).toMatch(/^---\nname: hugo-theme-development-site\ndescription: /);
+	expect(text).toMatch(/^---\nname: "hugo-theme-development-site"\ndescription: "/);
 	expect(text).toMatch(/\/2026\/01\/[^`]+\/index\.md`/);
 	expect(text).toContain('- Training or fine-tuning AI models: not allowed.');
 	expect(text).toMatch(/\[\/llms\.txt\]\([^)]+\/llms\.txt\)/);

@@ -77,7 +77,7 @@
   "identifier" (printf "urn:air:%s:api:content" $host)
   "displayName" (printf "%s content API" $title)
   "type" "application/vnd.oai.openapi+json"
-  "url" ("openapi.json" | absURL)
+  "url" ("openapi.json" | absLangURL)
   "description" (printf "An OpenAPI description of the read-only, unauthenticated endpoints %s publishes." $title)
   "representativeQueries" (slice
     (printf "how can I fetch %s content programmatically" $title)
@@ -122,7 +122,7 @@
 {{- $hostInfo := dict "displayName" $title "identifier" $host -}}
 {{- with $home.OutputFormats.Get "llms" }}{{ $hostInfo = merge $hostInfo (dict "documentationUrl" .Permalink) }}{{ end -}}
 {{- $manifest := dict "specVersion" "1.0" "host" $hostInfo "entries" $entries | jsonify (dict "indent" "  ") -}}
-{{- $legacy := $manifest | resources.FromString ".well-known/ai-catalog.json" -}}
+{{- $legacy := $manifest | resources.FromString (path.Join (strings.TrimPrefix "/" site.LanguagePrefix) ".well-known/ai-catalog.json") -}}
 {{- $_ := $legacy.Permalink -}}
 {{- $manifest -}}
 {{ end }}

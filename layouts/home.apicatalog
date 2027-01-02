@@ -4,7 +4,7 @@
   description it links to at /openapi.json. Serve it with
   Content-Type: application/linkset+json.
 */ -}}
-{{- $openapi := partial "discovery/openapi.html" . | jsonify (dict "indent" "  ") | resources.FromString "openapi.json" -}}
+{{- $openapi := partial "discovery/openapi.html" . | jsonify (dict "indent" "  ") | resources.FromString (path.Join (strings.TrimPrefix "/" site.LanguagePrefix) "openapi.json") -}}
 {{- $doc := "" -}}
 {{- with site.Home.OutputFormats.Get "agentskills" -}}
 {{- $doc = (partial "discovery/skill.html" $).resource.Permalink -}}

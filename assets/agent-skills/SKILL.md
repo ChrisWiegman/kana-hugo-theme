@@ -9,8 +9,8 @@
 {{- with .OutputFormats.Get "markdown" }}{{ $example = printf "`%s` becomes `%s`" $post.Permalink .Permalink }}{{ end -}}
 {{- end -}}
 ---
-name: {{ .name }}
-description: {{ .description }}
+name: {{ .name | jsonify }}
+description: {{ .description | jsonify }}
 ---
 
 # {{ site.Title }}
@@ -55,7 +55,7 @@ Each Markdown file starts with front matter giving the title, canonical `url`, d
 - **Latest posts:** [the RSS feed]({{ .Permalink }}) has recent posts with full content.
 {{ end -}}
 {{ with $home.OutputFormats.Get "apicatalog" -}}
-- **Machine-readable map:** [openapi.json]({{ "openapi.json" | absURL }}) describes these files as an OpenAPI 3.1 API, and [{{ .Permalink | strings.TrimPrefix $base }}]({{ .Permalink }}) is its RFC 9727 API catalog.
+- **Machine-readable map:** [openapi.json]({{ "openapi.json" | absLangURL }}) describes these files as an OpenAPI 3.1 API, and [{{ .Permalink | strings.TrimPrefix $base }}]({{ .Permalink }}) is its RFC 9727 API catalog.
 {{ end -}}
 - **Every URL:** [sitemap.xml]({{ "sitemap.xml" | absURL }}) lists every page with its last modified date.
 

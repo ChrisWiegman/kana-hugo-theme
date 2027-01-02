@@ -1,0 +1,3 @@
+kind: Bug Fixes
+body: The agent skill has valid front matter and a valid name for titles with accents or other scripts, and each language of a multilingual site keeps its own openapi.json and ai-catalog.json.
+time: 2027-01-01T10:27:00.000000-06:00
