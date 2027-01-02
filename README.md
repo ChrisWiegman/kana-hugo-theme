@@ -535,13 +535,16 @@ Inserts an image from `assets/`, converted to the formats in `params.imageFormat
 
 ```
 {{< asset-image "images/photo.jpg" "800" "600" "Alt text" >}}
+{{< asset-image path="images/photo.jpg" width="800" alt="Alt text" >}}
 ```
+
+Leave out the height, or with named parameters the width, to keep the image's shape. With neither, the image is cropped to 225×225.
 
 | Position | Parameter | Default | Description |
 |---|---|---|---|
 | 1 | `path` | — | Path relative to `assets/`, or a URL |
-| 2 | `width` | `"225"` | Displayed width in pixels (the image is generated at up to 2x for high-density screens) |
-| 3 | `height` | `"225"` | Displayed height in pixels |
+| 2 | `width` | from `height`, or `"225"` | Displayed width in pixels (the image is generated at up to 2x for high-density screens) |
+| 3 | `height` | from `width`, or `"225"` | Displayed height in pixels |
 | 4 | `alt` | `""` | Alt text |
 
 ## Markdown Render Hooks

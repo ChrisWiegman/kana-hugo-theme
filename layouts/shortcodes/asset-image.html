@@ -1,10 +1,33 @@
-{{- $src := .Get 0 -}}
-{{- $width := .Get 1 | default "225" | int -}}
-{{- $height := .Get 2 | default "225" | int -}}
-{{- $alt := .Get 3 | default "" -}}
+{{- /* Takes path, width, height, and alt, in that order or as named parameters. */ -}}
+{{- $names := cond .IsNamedParams (slice "path" "width" "height" "alt") (slice 0 1 2 3) -}}
+{{- $src := .Get (index $names 0) | default "" -}}
+{{- $alt := .Get (index $names 3) | default "" -}}
+{{- $width := .Get (index $names 1) | default "" -}}
+{{- $height := .Get (index $names 2) | default "" -}}
+{{- $valid := true -}}
+{{- if not $src -}}
+{{- $valid = false -}}
+{{- errorf "asset-image needs the path of an image: %s" .Position -}}
+{{- end -}}
+{{- range slice $width $height -}}
+{{- if not (findRE `^(?:[1-9][0-9]*)?$` (string .)) -}}
+{{- $valid = false -}}
+{{- errorf "asset-image: width and height must be whole numbers of pixels, not %q: %s" (string .) $.Position -}}
+{{- end -}}
+{{- end -}}
+{{- if $valid -}}
 {{- $image := resources.Get $src -}}
+{{- $canResize := and $image (reflect.IsImageResourceProcessable $image) -}}
+{{- if not (or $width $height) -}}
+{{- $width = 225 -}}
+{{- $height = 225 -}}
+{{- else if $canResize -}}
+{{- /* Work out a missing dimension from the image's shape. */ -}}
+{{- $width = int ($width | default (math.Round (div (mul (float (int $height)) $image.Width) $image.Height))) -}}
+{{- $height = int ($height | default (math.Round (div (mul (float $width) $image.Height) $image.Width))) -}}
+{{- end -}}
 {{- $sources := "" -}}
-{{- if and $image (reflect.IsImageResourceProcessable $image) -}}
+{{- if $canResize -}}
 {{- /* Render at 2x for high-density screens, capped at the source width to avoid upscaling. */ -}}
 {{- $scale := math.Min 2 (div (float $image.Width) $width) | math.Max 1 -}}
 {{- $size := printf "%dx%d" (int (math.Round (mul $width $scale))) (int (math.Round (mul $height $scale))) -}}
@@ -19,5 +42,6 @@
 {{- if not (urls.Parse $src).IsAbs }}{{ $src = partial "site-path.html" $src | relURL }}{{ end -}}
 {{- end -}}
 {{- with $sources }}<picture>{{ . | safeHTML }}{{ end -}}
-<img src="{{ $src }}" width="{{ $width }}" height="{{ $height }}" alt="{{ $alt }}" />
+<img src="{{ $src }}"{{ with $width }} width="{{ . }}"{{ end }}{{ with $height }} height="{{ . }}"{{ end }} alt="{{ $alt }}" />
 {{- with $sources }}</picture>{{ end -}}
+{{- end -}}

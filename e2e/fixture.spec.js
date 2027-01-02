@@ -236,6 +236,13 @@ test('images load from the page bundle, and odd destinations do not break the bu
 	expect(html).toContain('<img src="/sub/static.png" alt="Static"');
 });
 
+test('asset-image works out a missing height and takes named parameters', () => {
+	const html = read('posts/images/index.html');
+
+	expect(html).toMatch(/<img src="[^"]+\.webp" width="40" height="40" alt="" \/>/);
+	expect(html).toMatch(/<img src="[^"]+\.webp" width="30" height="30" alt="Named" \/>/);
+});
+
 test('feeds survive "]]>" in a post or note, and code keeps its first line\'s indent', async ({ page }) => {
 	for (const file of ['index.xml', 'notes/index.xml']) {
 		const error = await page.evaluate((xml) => new DOMParser().parseFromString(xml, 'text/xml').querySelector('parsererror')?.textContent, read(file));
