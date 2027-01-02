@@ -6,6 +6,8 @@ A warm, earthy dark Hugo theme for personal blogs. Features client-side search, 
 
 **Demo**: [chriswiegman.com](https://chriswiegman.com)
 
+**Website**: [kana.sh](https://kana.sh), which also has Kana for VS Code, Xcode, and the terminal
+
 ## Requirements
 
 - [Hugo](https://gohugo.io) extended, v0.173.2 or later
