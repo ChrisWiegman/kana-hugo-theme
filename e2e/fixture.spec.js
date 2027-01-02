@@ -117,6 +117,8 @@ test('Hugo\'s search index covers posts but not notes or the search page', () =>
 	expect(JSON.stringify(index)).toContain('"2026"');
 });
 
+const meta = (file, name) => (read(file).match(new RegExp(`<meta (?:name|property)="${name}" content="([^"]*)"`)) || [])[1];
+
 test('every page links the main feed, the notes feed, and then its own, each once', () => {
 	const feeds = (file) => [...read(file).matchAll(/type="application\/rss\+xml" href="https:\/\/example\.com\/sub\/([^"]*)" title="([^"]*)"/g)].map((match) => [match[1], match[2]]);
 	const site = 'Tom &amp; &#34;Jo&#34; Blog';
@@ -126,6 +128,14 @@ test('every page links the main feed, the notes feed, and then its own, each onc
 	expect(feeds('posts/one/index.html')).toEqual(shared);
 	expect(feeds('notes/index.html')).toEqual(shared);
 	expect(feeds('categories/other/index.html')).toEqual([...shared, ['categories/other/index.xml', `${site} - Other`]]);
+});
+
+test('the search and 404 pages stay out of search engines', () => {
+	expect(meta('search/index.html', 'robots')).toBe('noindex, follow');
+	expect(read('sitemap.xml')).not.toContain('/search/');
+
+	expect(meta('404.html', 'robots')).toBe('noindex, follow');
+	expect(read('404.html')).not.toMatch(/rel="canonical"|og:|twitter:|name="description"/);
 });
 
 test('front matter in unusual shapes neither breaks the build nor gets lost', () => {

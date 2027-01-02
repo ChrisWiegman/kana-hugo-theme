@@ -2,18 +2,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#1a1816" />
 {{- $siteTitle := .Site.Title -}}
+{{- $description := cond .IsHome (site.Params.description | default "") (partial "description.html" .) -}}
+{{- $is404 := eq .Kind "404" -}}
 {{- if .IsHome -}}
 <title>{{ $siteTitle }}{{ if isset .Site.Params "subtitle" }} - {{ .Site.Params.Subtitle }}{{- end -}}</title>
 {{- else -}}
 <title>{{ .Title }} - {{ $siteTitle }}</title>
 {{- end -}}
-<meta name="description" content="{{- if .IsHome -}}
-  {{ .Site.Params.description }}
-{{- else if ne (trim .Description " ") "" -}}
-  {{ .Description }}
-{{- else -}}
-  {{ .Summary | plainify | truncate 160 }}
-{{- end -}}">
+{{- with $description }}
+<meta name="description" content="{{ . }}" />
+{{- end }}
 {{- /* The main feed comes first, then notes, then the page's own. */ -}}
 {{- $feeds := slice (dict "page" site.Home "title" $siteTitle) -}}
 {{- with site.GetPage "section" "notes" }}{{ $feeds = $feeds | append (dict "page" . "title" (printf "%s - Personal Notes" $siteTitle)) }}{{ end -}}
@@ -26,8 +24,10 @@
 <link rel="{{ .Rel }}" {{ printf `type="%s"` .MediaType.Type | safeHTMLAttr }} href="{{ .Permalink }}" title="{{ $feed.title }}" />
 {{- end -}}
 {{- end -}}
-{{- end }}
+{{- end -}}
+{{- if not $is404 }}
 <link rel="canonical" href="{{ .Permalink }}" />
+{{- end }}
 {{- with and (partial "agents/enabled.html" .) (.OutputFormats.Get "markdown") }}
 <link rel="alternate" type="text/markdown" href="{{ .Permalink }}" title="{{ $.Title | default site.Title }} (Markdown)" />
 {{- end }}
@@ -53,7 +53,7 @@
 <meta name="agent:instructions" content="{{ .instructions }}" />
 <meta name="agent:documentation" content="{{ .documentation }}" />
 {{- end }}
-{{- if and .IsPage (eq .Section "notes") }}
+{{- if or $is404 (eq .Layout "search") (and .IsPage (eq .Section "notes")) }}
 <meta name="robots" content="noindex, follow" />
 {{- end }}
 {{- /* Each stylesheet compiles to its own css/<name>.css so the fingerprinted files are distinguishable. The hash only busts caches, so it is md5 to keep the name short, and same-origin files need no integrity attribute. */}}
@@ -107,12 +107,14 @@
 {{- if isset .Site.Params "fediversecreator" -}}
 <meta name="fediverse:creator" content="{{ .Site.Params.FediverseCreator }}" />
 {{- end -}}
+{{- if not $is404 -}}
 {{- if .Site.Params.OpenGraph -}}
 {{- partial "opengraph.html" . -}}
 {{- end -}}
 {{- if .Site.Params.TwitterCards -}}
 {{- partial "twitter_cards.html" . -}}
 {{- end -}}
-{{- if .Site.Params.jsonld -}}
+{{- if site.Params.jsonld -}}
 {{- partial "jsonld.html" . -}}
+{{- end -}}
 {{- end -}}

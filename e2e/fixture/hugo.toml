@@ -16,6 +16,9 @@ mainSections = "posts"
 headerIcon = "icon.svg"
 policies = "/policies"
 agents = true
+OpenGraph = true
+TwitterCards = true
+
 [params.license]
 name = "A license"
 link = "/license/"

@@ -1,0 +1,9 @@
+{{- /*
+  Returns a page's one-line description for its meta tags, JSON-LD, and llms.txt:
+  its own description, or else the start of its text. Empty when there is nothing to say.
+*/ -}}
+{{- $text := strings.TrimSpace .Description -}}
+{{- if not $text -}}
+{{- $text = .Summary | plainify | htmlUnescape | truncate 160 -}}
+{{- end -}}
+{{- return (replaceRE `\s+` " " $text | strings.TrimSpace) -}}

@@ -18,14 +18,14 @@ Written by {{ . }}{{ with site.Params.authorURL }} ({{ partial "site-path.html" 
 ## Pages
 
 {{ range . -}}
-- [{{ .Title }}]({{ partial "llms/url.html" . }}){{ with partial "llms/description.html" . }}: {{ . }}{{ end }}
+- [{{ .Title }}]({{ partial "llms/url.html" . }}){{ with partial "description.html" . }}: {{ . }}{{ end }}
 {{ end -}}
 {{- end }}
 {{- with $posts }}
 ## Recent posts
 
 {{ range first $limit . -}}
-- [{{ .Title }}]({{ partial "llms/url.html" . }}){{ partial "llms/date.html" . }}{{ with partial "llms/description.html" . }}: {{ . }}{{ end }}
+- [{{ .Title }}]({{ partial "llms/url.html" . }}){{ partial "llms/date.html" . }}{{ with partial "description.html" . }}: {{ . }}{{ end }}
 {{ end -}}
 {{- end }}
 ## Optional

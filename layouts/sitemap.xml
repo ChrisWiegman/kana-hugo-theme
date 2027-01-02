@@ -1,7 +1,7 @@
-{{- /* Individual notes are never listed; they are marked noindex when rendered. Neither are pages with no URL of their own (build.render = never). */ -}}
+{{- /* Individual notes and the search page are marked noindex, so they are never listed. Neither are pages with no URL of their own (build.render = never). */ -}}
 {{- $pages := slice -}}
 {{- range where site.Pages "Sitemap.Disable" "ne" true -}}
-    {{- if and .Permalink (not (and .IsPage (eq .Section "notes"))) }}{{ $pages = $pages | append . }}{{ end -}}
+    {{- if and .Permalink (ne .Layout "search") (not (and .IsPage (eq .Section "notes"))) }}{{ $pages = $pages | append . }}{{ end -}}
 {{- end -}}
 {{- $notesPages := where (where site.Pages "Section" "notes") "Kind" "page" -}}
 {{- $postsPages := partial "posts.html" . -}}
