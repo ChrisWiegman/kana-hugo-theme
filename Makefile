@@ -66,3 +66,10 @@ test: install
 .PHONY: lint
 lint: install
 	npm run lint
+
+# "make release 4.2.0" passes the version as a goal, so let it do nothing. Only
+# for the targets that take one, so a mistyped target still fails.
+ifneq (,$(filter release changelog,$(firstword $(MAKECMDGOALS))))
+%:
+	@:
+endif
