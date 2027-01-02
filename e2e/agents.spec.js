@@ -347,3 +347,35 @@ test('searches match words in any order and rank the whole phrase first', async 
 	expect(await search('c++')).toEqual(['Writing Hugo themes']);
 	expect(await search('nothing like it')).toEqual([]);
 });
+
+test('only a request for nothing but new posts lists them', async () => {
+	const { say } = await setupPages(PAGES);
+
+	for (const text of ['latest', 'What’s new?', 'show me the latest posts', 'Any recent posts about Hugo?']) {
+		expect(await say(text), text).toMatch(/^Recent posts:/);
+	}
+
+	for (const text of ['New York', 'latest hugo themes']) {
+		expect(await say(text), text).toMatch(/^Results for/);
+	}
+});
+
+test('pages can be read by their .html address, and bad addresses are explained', async () => {
+	const { post, tool, requested } = await setupPages(PAGES);
+	const read = async (args) => (await post('/mcp', tool('get_page', args))).result;
+
+	await read({ url: '/writing/index.html' });
+	await read({ url: '/writing/' });
+	expect(requested).toEqual(['/writing/index.md', '/writing/index.md']);
+
+	expect((await read({})).content[0].text).toMatch(/^Give the URL/);
+	expect((await read({ url: '/%' })).content[0].text).toMatch(/isn't a valid URL/);
+});
+
+test('a broken search index is reported, and does not fail the rest of a batch', async () => {
+	const { post, tool } = await setupPages('{"half":');
+	const replies = await post('/mcp', [tool('search_site', { query: 'hugo' }, 1), { jsonrpc: '2.0', id: 2, method: 'ping' }]);
+
+	expect(replies[0].result).toMatchObject({ isError: true, content: [{ text: 'The site\'s search index is unavailable.' }] });
+	expect(replies[1]).toEqual({ jsonrpc: '2.0', id: 2, result: {} });
+});

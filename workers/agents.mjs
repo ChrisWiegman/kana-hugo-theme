@@ -49,9 +49,11 @@ async function asset(env, origin, path) {
 async function loadIndex(env, origin) {
 	const response = await asset(env, origin, INDEX_PATH);
 
-	if (!response) throw new UserError('The site\'s search index is unavailable.');
+	const index = response && await response.json().catch(() => null);
 
-	return response.json();
+	if (!Array.isArray(index)) throw new UserError('The site\'s search index is unavailable.');
+
+	return index;
 }
 
 function clampLimit(limit) {
@@ -72,13 +74,20 @@ function list(values) {
 
 function parseUrl(value, origin) {
 	try {
-		return new URL(value, origin);
+		const url = new URL(value, origin);
+
+		// Throws on a stray %, which the asset server can't look up.
+		decodeURIComponent(url.pathname);
+
+		return url;
 	} catch {
 		return null;
 	}
 }
 
 function markdownPath(pathname) {
+	if (pathname.endsWith('.html')) return pathname.replace(/html$/, 'md');
+
 	return pathname.endsWith('.md') ? pathname : pathname.replace(/\/?$/, '/') + 'index.md';
 }
 
@@ -157,7 +166,11 @@ async function recentPosts(env, origin, limit) {
 }
 
 async function readPage(env, origin, url) {
-	const target = parseUrl(String(url ?? ''), origin);
+	const address = String(url ?? '').trim();
+
+	if (!address) throw new UserError('Give the URL or path of the page to read.');
+
+	const target = parseUrl(address, origin);
 
 	if (!target) throw new UserError('That isn\'t a valid URL or path.');
 
@@ -211,7 +224,9 @@ async function handleRpc(request, handle) {
 		if (Array.isArray(body)) {
 			if (!body.length) return json(rpcError(null, -32600, 'Invalid request'), 400);
 
-			const replies = (await Promise.all(body.map(handle))).filter(Boolean);
+			// One failing call gets its own error; the others are still answered.
+			const replies = (await Promise.all(body.map((message) => handle(message)
+				.catch(() => rpcError(message?.id, -32603, 'Internal error'))))).filter(Boolean);
 
 			return replies.length ? json(replies) : json(null, 202);
 		}
@@ -301,7 +316,7 @@ async function handleMcpMessage(message, env, origin) {
 	switch (method) {
 		case 'initialize': {
 			const response = await asset(env, origin, MCP_CARD_PATH);
-			const card = response ? await response.json() : {};
+			const card = (response && await response.json().catch(() => null)) || {};
 			const requested = params.protocolVersion;
 
 			return {
@@ -403,9 +418,12 @@ function messageData(message) {
 	return part ? part.data : {};
 }
 
+// A message that only asks for the newest posts. "New York" or "latest hugo release" is a search.
+const RECENT_REQUEST = /^((show|list|give|get|tell)( me)? )?(what('s| is| are) )?(the |your )?(new|newest|recent|latest)( (posts?|articles?|entries|updates?))?( please)?[\s?!.]*$|\brecent posts\b/;
+
 // Works out what the caller wants. An explicit skill in a data part wins;
-// otherwise a URL or path on this site is read, a request for recent or
-// latest posts lists them, and anything else is searched.
+// otherwise a URL or path on this site is read, a request for recent posts
+// lists them, and anything else is searched.
 function a2aIntent(message, origin) {
 	const data = messageData(message);
 	const text = messageText(message);
@@ -423,7 +441,7 @@ function a2aIntent(message, origin) {
 		if (url?.origin === origin) return { skill: 'read', url: url.href };
 	}
 
-	if (/^(what'?s\s+)?(new|recent|latest)\b|\b(recent|latest|newest)\s+(posts?|articles?)\b/i.test(text)) {
+	if (RECENT_REQUEST.test(oneLine(normalize(text)))) {
 		return { skill: 'recent', limit: data.limit };
 	}
 
