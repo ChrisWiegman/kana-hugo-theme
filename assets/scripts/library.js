@@ -13,7 +13,6 @@
 	if (!table) return;
 
 	const root = table.closest('.library') || document;
-	const header = table.querySelector('.book-header');
 	const sortButtons = [...table.querySelectorAll('.book-sort')];
 	const count = root.querySelector('.book-count');
 	const clear = root.querySelector('[data-filter-clear]');
@@ -87,7 +86,7 @@
 		Object.entries(linkLabels).forEach(([key, label]) => {
 			const href = book.links?.[key];
 
-			if (!href || !/^https?:\/\//i.test(href)) return;
+			if (!href || !/^(https?:\/)?\//i.test(href)) return;
 
 			const link = make('a', '', label);
 
@@ -135,6 +134,10 @@
 		},
 	};
 
+	// Loads the next books as the end of the list comes near.
+	const observer = new IntersectionObserver((entries) => {
+		if (entries[entries.length - 1].isIntersecting) loadMore();
+	}, { rootMargin: '600px 0px' });
 	const nav = make('nav', 'navigation prevnext');
 	const more = make('a', 'next', 'Load More Books ↓');
 
@@ -158,10 +161,23 @@
 
 	const renderRows = () => {
 		const matching = matchingBooks();
+		const rows = matching.slice(0, visible).map(element);
+		const current = [...table.querySelectorAll('.book')];
+		const focused = document.activeElement;
 
-		table.replaceChildren(...[header, ...matching.slice(0, visible).map(element)].filter(Boolean));
+		// Loading more only adds rows; anything else starts the list over.
+		if (!current.every((row, index) => row === rows[index])) current.forEach((row) => row.remove());
+
+		table.append(...rows.filter((row) => !row.isConnected));
 		nav.hidden = visible >= matching.length;
 		updatePressed();
+
+		// Moving a row drops the focus from its buttons, so put it back, or on "View All" if the row is gone.
+		if (document.activeElement !== focused) (focused.isConnected ? focused : clear)?.focus({ preventScroll: true });
+
+		// Observing again reports the link's position again, so loading goes on until it's out of view.
+		observer.unobserve(more);
+		observer.observe(more);
 	};
 
 	const renderFilter = () => {
@@ -241,16 +257,16 @@
 		if (saved?.key && saved.dir) sort = saved;
 	} catch { /* Keep the default sort. */ }
 
-	// Swap in the full list, reusing the server-rendered rows for the books they show.
+	// Swap in the full list. It starts with the books on the page in the same order, so their rows are reused.
 	const useData = (data) => {
-		const serverRows = new Map(books.map((book) => [`${book.titleKey}\n${book.authorKey}`, book.el]));
+		books = data.map((book, index) => {
+			const shown = books[index];
 
-		books = data.map((book) => ({
-			...book,
-			years: book.years || [],
-			dates: book.dates || [],
-			el: serverRows.get(`${book.titleKey}\n${book.authorKey}`),
-		}));
+			return {
+				...book,
+				el: shown && shown.titleKey === book.titleKey && shown.authorKey === book.authorKey ? shown.el : undefined,
+			};
+		});
 	};
 
 	const url = table.dataset.booksUrl;
@@ -280,9 +296,7 @@
 		loadMore();
 	});
 
-	new IntersectionObserver((entries) => {
-		if (entries[0].isIntersecting && !nav.hidden) loadMore();
-	}, { rootMargin: '600px 0px' }).observe(more);
+	observer.observe(more);
 
 	root.addEventListener('click', (event) => {
 		const button = event.target.closest?.(filterSelector);
@@ -303,6 +317,8 @@
 	clear?.addEventListener('click', () => ready.then(() => {
 		activeFilter = undefined;
 		renderFilter();
+		// The button hides itself, so move on to the first control of the list.
+		sortButtons[0]?.focus({ preventScroll: true });
 	}));
 
 	sortButtons.forEach((button) => {

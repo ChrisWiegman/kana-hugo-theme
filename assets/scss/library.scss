@@ -111,6 +111,10 @@ main .prevnext[hidden] { display: none; }
     text-decoration: underline;
     cursor: pointer;
 
+    &[hidden] {
+      display: none;
+    }
+
     &:hover {
       color: $primary;
     }

@@ -43,7 +43,7 @@
 				"rating" $rating
 				"finishedUnix" $finishedUnix
 				"dates" $dates
-				"years" $years
+				"years" (uniq $years)
 				)
 			-}}
 		{{- end -}}
@@ -130,10 +130,8 @@
 			{{- range $rows -}}
 				{{- if gt .rating 0 -}}
 					{{- $r := string .rating -}}
-					{{- range .years -}}
-						{{- $current := (index $ratingCounts $r | default 0) -}}
-						{{- $ratingCounts = merge $ratingCounts (dict $r (add $current 1)) -}}
-					{{- end -}}
+					{{- $current := (index $ratingCounts $r | default 0) -}}
+					{{- $ratingCounts = merge $ratingCounts (dict $r (add $current 1)) -}}
 				{{- end -}}
 			{{- end -}}
 
@@ -153,7 +151,7 @@
 							<button type="button" class="summary-card" data-filter-year="{{ .year }}" aria-pressed="false">
 								<span class="summary-year">{{ .year }}</span>
 								<span class="summary-count">{{ .count }}</span>
-								<span class="summary-label">books</span>
+								<span class="summary-label">{{ cond (eq .count 1) "book" "books" }}</span>
 							</button>
 						{{- end -}}
 					</div>
@@ -165,7 +163,7 @@
 								<button type="button" class="summary-card" data-filter-author="{{ .key }}" aria-pressed="false">
 									<span class="summary-name">{{ .name }}</span>
 									<span class="summary-count">{{ .count }}</span>
-									<span class="summary-label">books</span>
+									<span class="summary-label">{{ cond (eq .count 1) "book" "books" }}</span>
 								</button>
 							{{- end -}}
 						</div>
@@ -178,7 +176,7 @@
 								<button type="button" class="summary-card" data-filter-rating="{{ .rating }}" aria-pressed="false">
 									<span class="summary-stars">{{ partial "books/stars.html" (int .rating) }}</span>
 									<span class="summary-count">{{ .count }}</span>
-									<span class="summary-label">books</span>
+									<span class="summary-label">{{ cond (eq .count 1) "book" "books" }}</span>
 								</button>
 							{{- end -}}
 						</div>

@@ -268,7 +268,7 @@ Write dates as `YYYY-MM-DD`. A date or rating that Hugo can't read is skipped wi
 
 `cover` is stored for use by your own templates; the library page does not display it yet. `reference.isbn` is included in the library's Markdown output and, with `jsonldBooks`, its JSON-LD. New books can be scaffolded with `hugo new books/author-name/book-title.md`, which uses the `books` archetype.
 
-The library page supports filtering by year finished, author, and star rating, plus sorting by title, author, rating, or date. A statistics panel shows books read per year, top authors, and rating distribution.
+The library page supports filtering by year finished, author, and star rating, plus sorting by title, author, rating, or date. A statistics panel counts the books read each year, by each of the top authors, and with each rating. A book read twice in a year counts once.
 
 Books load progressively. The page's HTML includes only the first batch of books, most recently finished first (controlled by `params.pagerSize`, default 25; this is separate from Hugo's `pagination.pagerSize`, which controls the notes archive). The full list is published as a fingerprinted JSON file next to the page (`library/books.<hash>.json`, created automatically) and fetched in the background, and further batches append to the bottom of the list as you scroll, with a "Load More Books" link as a fallback trigger. Only the books on screen are in the DOM. Sorting and filtering cover the whole library and start back at the first batch. Without JavaScript, the page shows the first batch and, when the `markdown` output is enabled, links to the Markdown version for the full list.
 

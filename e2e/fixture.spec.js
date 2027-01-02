@@ -187,6 +187,12 @@ test('front matter in unusual shapes neither breaks the build nor gets lost', ()
 	expect(read('library/index.md')).toContain('- Over by Cat — 5/5 — finished 2023-05-05\n');
 });
 
+test('summary cards count books, not times read', () => {
+	const cards = [...read('library/index.html').matchAll(/data-filter-(?:year|rating)="(\d+)" aria-pressed="false">[\s\S]*?<span class="summary-count">(\d+)<\/span>\s*<span class="summary-label">(\w+)/g)].map((match) => match.slice(1));
+
+	expect(cards).toEqual([['2025', '2', 'books'], ['2024', '1', 'book'], ['2023', '1', 'book'], ['5', '3', 'books'], ['4', '1', 'book'], ['3', '1', 'book'], ['2', '1', 'book']]);
+});
+
 test('undated posts and notes are labelled, not dated to year 1', () => {
 	expect(read('blog/index.html')).toContain('<h2 class="main-header">Undated</h2>');
 	expect(read('blog/index.html')).toMatch(/Undated and [^<]*<\/h3> <span class="post-day">—</);
@@ -310,5 +316,42 @@ test.describe('in a browser', () => {
 
 		await expect(page.locator('#search-results a.post', { hasText: 'Two' }).locator('.post-day')).toHaveText('Jan 2, 2026');
 		await context.close();
+	});
+
+	test('the library handles books alike, few per page, and odd letters', async ({ page }) => {
+		await page.setViewportSize({ width: 1280, height: 2000 });
+		await page.goto(url('library/'));
+
+		// Three books per batch don't fill a tall screen, so batches load until they do.
+		await expect(page.locator('.book')).toHaveCount(7);
+		await expect(page.locator('.book-title', { hasText: 'Same' })).toHaveCount(2);
+		await expect(page.locator('.book', { hasText: 'No author' }).locator('.book-author')).toHaveCount(0);
+
+		await page.locator('.summary-card', { hasText: 'ΟΔΥΣΣΕΥΣ' }).click();
+		await expect(page.locator('.book')).toHaveCount(1);
+		await expect(page.locator('.filter-clear')).toBeVisible();
+	});
+
+	test('the library keeps the keyboard focus', async ({ page }) => {
+		await page.setViewportSize({ width: 1280, height: 2000 });
+		await page.goto(url('library/'));
+		await expect(page.locator('.book')).toHaveCount(7);
+
+		const sort = page.locator('.book-sort[data-sort="title"]');
+
+		await sort.press('Enter');
+		await expect(sort).toHaveAccessibleName('Title, sorted ascending');
+		await expect(sort).toBeFocused();
+
+		const author = page.locator('.book', { hasText: 'Over' }).locator('.book-author');
+
+		await author.press('Enter');
+		await expect(page.locator('.book')).toHaveCount(2);
+		await expect(author).toBeFocused();
+
+		await expect(page.locator('.filter-clear')).toBeVisible();
+		await page.locator('.filter-clear').press('Enter');
+		await expect(page.locator('.filter-clear')).toBeHidden();
+		await expect(sort).toBeFocused();
 	});
 });

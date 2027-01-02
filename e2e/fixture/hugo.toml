@@ -16,6 +16,7 @@ description = "A fixture site."
 mainSections = "posts"
 headerIcon = "icon.svg"
 policies = "/policies"
+pagerSize = 3
 agents = true
 OpenGraph = true
 TwitterCards = true
