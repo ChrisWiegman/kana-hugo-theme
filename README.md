@@ -69,6 +69,14 @@ home = ["HTML", "RSS"]
 
 To turn on the AI features, see [AI and Agent Discovery](#ai-and-agent-discovery).
 
+### Recommended Settings
+
+Hugo doesn't read these from a theme, so add them to your site's `hugo.toml`, above the first `[table]`:
+
+```toml
+enableRobotsTXT = true   # publish the theme's robots.txt, which links your sitemap
+```
+
 Hugo doesn't use a theme's `[outputs]` unless you ask it to, so list each format your site wants. To take the theme's full set instead, which includes the JSON index and every AI format (they publish nothing until `agents = true`), merge it:
 
 ```toml
