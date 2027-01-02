@@ -141,3 +141,11 @@ test('undated posts and notes are labelled, not dated to year 1', () => {
 		expect(read(file), file).not.toMatch(/0001/);
 	}
 });
+
+test('pages that are never rendered are not linked to', () => {
+	for (const file of ['index.html', 'blog/index.html', 'tags/solo/index.html', 'index.json', 'index.xml', 'llms.txt']) {
+		expect(read(file), file).not.toContain('Hidden');
+	}
+
+	expect(read('sitemap.xml')).not.toContain('<loc></loc>');
+});

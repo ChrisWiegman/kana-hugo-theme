@@ -7,9 +7,8 @@
 		{{- $posts := partial "posts.html" . }}
 		{{- /* In development mode, prepend drafts to the homepage */}}
 		{{- if hugo.IsDevelopment }}
-			{{- $drafts := where site.RegularPages "Type" "drafts" }}
-			{{- range $drafts }}
-				{{ partial "post-item.html" (dict "post" . "dateFormat" "2 Jan" "isDraft" true) }}
+			{{- range where (where site.RegularPages "Type" "drafts") "Permalink" "ne" "" }}
+		{{ partial "post-item.html" (dict "post" . "dateFormat" "2 Jan" "isDraft" true) }}
 			{{- end }}
 		{{- end }}
 		{{ range $index, $post := first 10 $posts }}

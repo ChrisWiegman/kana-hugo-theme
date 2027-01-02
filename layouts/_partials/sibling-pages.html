@@ -1,0 +1,2 @@
+{{- /* Returns the pages of a section that have a URL, for links between neighbours. Cached, since every post in the section needs it. */ -}}
+{{- return (where .Pages.ByWeight "Permalink" "ne" "") -}}

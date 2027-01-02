@@ -1,6 +1,6 @@
 {{- /* .Plain keeps HTML entities (&rsquo;), which searches would never match, so contents are decoded. */ -}}
 {{- $posts := partial "posts.html" . -}}
-{{- $pages := where site.RegularPages "Type" "page" -}}
+{{- $pages := where (where site.RegularPages "Type" "page") "Permalink" "ne" "" -}}
 {{- $index := slice -}}
 {{- range (union $pages $posts) -}}
     {{- $entry := dict "title" .Title "tags" (partial "clean-list.html" .Params.tags) "categories" (partial "clean-list.html" .Params.categories) "contents" (.Plain | truncate 500 | htmlUnescape) "permalink" .RelPermalink "kind" (cond (in $posts .) "post" "page") -}}

@@ -1,7 +1,7 @@
 {{- /* The home feed lists every post in mainSections; section, category, and tag feeds list only their own pages. */ -}}
 {{- $pages := partial "llms/posts.html" . -}}
 {{- if not .IsHome -}}
-{{- $pages = (cond .IsSection .RegularPagesRecursive .Pages).ByDate.Reverse -}}
+{{- $pages = (where (cond .IsSection .RegularPagesRecursive .Pages) "Permalink" "ne" "").ByDate.Reverse -}}
 {{- end -}}
 {{- $limit := .Site.Config.Services.RSS.Limit -}}
 {{- if ge $limit 1 -}}

@@ -12,7 +12,7 @@ Written by {{ . }}{{ with site.Params.authorURL }} ({{ . | absURL }}){{ end }}. 
 {{ end }}
 {{- $pages := slice -}}
 {{- range (where site.RegularPages "Section" "").ByTitle -}}
-{{- if and (ne .Layout "search") (not .Sitemap.Disable) }}{{ $pages = $pages | append . }}{{ end -}}
+{{- if and .Permalink (ne .Layout "search") (not .Sitemap.Disable) }}{{ $pages = $pages | append . }}{{ end -}}
 {{- end -}}
 {{- with $pages }}
 ## Pages

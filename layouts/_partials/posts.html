@@ -1,2 +1,3 @@
-{{- /* Returns the published posts from params.mainSections in Hugo's default order. */ -}}
-{{- return (where site.RegularPages "Section" "in" (partial "main-sections.html" .)) -}}
+{{- /* Returns the published posts from params.mainSections in Hugo's default order. Posts with no page of their own (build.render = never) are left out. */ -}}
+{{- $posts := where site.RegularPages "Section" "in" (partial "main-sections.html" .) -}}
+{{- return (where $posts "Permalink" "ne" "") -}}

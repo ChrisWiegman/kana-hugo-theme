@@ -39,15 +39,15 @@
         </div>
     </div>
     {{- if $isPost }}
+    {{- $pages := partialCached "sibling-pages.html" .CurrentSection .CurrentSection.Path }}
     <nav class="navigation prevnext" aria-label="Posts pagination">
-        {{ $pages := .CurrentSection.Pages.ByWeight }}
-        {{ with $pages.Prev . }}
+        {{- with $pages.Prev . }}
         <a class="prev" href="{{ .RelPermalink }}" rel="prev">← {{ .Title }}</a>
-        {{ end }}
-        {{ with $pages.Next . }}
+        {{- end }}
+        {{- with $pages.Next . }}
         <a class="next" href="{{ .RelPermalink }}" rel="next">{{ .Title }} →</a>
-        {{ end }}
+        {{- end }}
     </nav>
-    {{ end }}
+    {{- end }}
 </article>
 {{ end }}
