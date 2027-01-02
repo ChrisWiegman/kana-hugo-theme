@@ -60,6 +60,7 @@
 	// Mirrors layouts/_partials/books/row.html.
 	const buildRow = (book) => {
 		const row = make('div', 'book');
+		const parts = [make('h3', 'book-title', book.title)];
 
 		row.dataset.title = book.titleKey;
 		row.dataset.author = book.authorKey;
@@ -67,10 +68,13 @@
 		row.dataset.finished = String(book.finished);
 		row.dataset.years = book.years.join(' ');
 
-		const author = make('button', 'book-meta book-author', book.author);
+		if (book.author) {
+			const author = make('button', 'book-meta book-author', book.author);
 
-		author.type = 'button';
-		author.dataset.filterAuthor = book.authorKey;
+			author.type = 'button';
+			author.dataset.filterAuthor = book.authorKey;
+			parts.push(author);
+		}
 
 		const rating = make('button', 'book-meta book-rating', stars(book.rating));
 
@@ -101,7 +105,7 @@
 			dates.append(make('span', 'date date-empty', '—'));
 		}
 
-		row.append(make('h3', 'book-title', book.title), author, rating, links, dates);
+		row.append(...parts, rating, links, dates);
 
 		return row;
 	};
@@ -205,8 +209,15 @@
 		const button = sortButtons.find((item) => item.dataset.sort === key);
 
 		books.sort(compare(key, direction));
-		sortButtons.forEach((item) => item.setAttribute('aria-sort', 'none'));
-		button?.setAttribute('aria-sort', direction === 1 ? 'ascending' : 'descending');
+		sortButtons.forEach((item) => {
+			delete item.dataset.dir;
+			item.removeAttribute('aria-label');
+		});
+
+		if (button) {
+			button.dataset.dir = direction === 1 ? 'ascending' : 'descending';
+			button.setAttribute('aria-label', `${button.textContent}, sorted ${button.dataset.dir}`);
+		}
 
 		if (hint) {
 			const descriptions = {

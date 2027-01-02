@@ -395,7 +395,7 @@ test('sorting by title orders the whole library', async ({ page, request }) => {
 	const data = await libraryData(page, request);
 
 	await page.locator('.book-sort[data-sort="title"]').click();
-	await expect(page.locator('.book-sort[data-sort="title"]')).toHaveAttribute('aria-sort', 'ascending');
+	await expect(page.locator('.book-sort[data-sort="title"]')).toHaveAccessibleName(/, sorted ascending$/);
 
 	const expected = await page.evaluate((keys) => keys.sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
 		|| a.localeCompare(b)).slice(0, 25), data.map((book) => book.titleKey));
@@ -404,7 +404,7 @@ test('sorting by title orders the whole library', async ({ page, request }) => {
 	expect(keys).toEqual(expected);
 
 	await page.locator('.book-sort[data-sort="title"]').click();
-	await expect(page.locator('.book-sort[data-sort="title"]')).toHaveAttribute('aria-sort', 'descending');
+	await expect(page.locator('.book-sort[data-sort="title"]')).toHaveAccessibleName(/, sorted descending$/);
 });
 
 test('sorting by rating puts the highest-rated books first', async ({ page }) => {
@@ -413,7 +413,7 @@ test('sorting by rating puts the highest-rated books first', async ({ page }) =>
 
 	await page.locator('.book-sort[data-sort="rating"]').click();
 	await page.locator('.book-sort[data-sort="rating"]').click();
-	await expect(page.locator('.book-sort[data-sort="rating"]')).toHaveAttribute('aria-sort', 'descending');
+	await expect(page.locator('.book-sort[data-sort="rating"]')).toHaveAccessibleName(/, sorted descending$/);
 
 	const ratings = await page.locator('.books .book').evaluateAll((rows) => rows.map((row) => Number(row.dataset.rating)));
 
@@ -430,7 +430,7 @@ test('the chosen sort is remembered across visits', async ({ page }) => {
 	await page.reload();
 	await waitForData(page);
 
-	await expect(page.locator('.book-sort[data-sort="author"]')).toHaveAttribute('aria-sort', 'ascending');
+	await expect(page.locator('.book-sort[data-sort="author"]')).toHaveAccessibleName(/, sorted ascending$/);
 	await expect(page.locator('.books .book').first()).toHaveAttribute('data-author', firstAuthor);
 });
 

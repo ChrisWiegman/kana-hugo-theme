@@ -151,9 +151,9 @@
 					<div class="summary-grid">
 						{{- range $yearRows -}}
 							<button type="button" class="summary-card" data-filter-year="{{ .year }}" aria-pressed="false">
-								<div class="summary-year">{{ .year }}</div>
-								<div class="summary-count">{{ .count }}</div>
-								<div class="summary-label">books</div>
+								<span class="summary-year">{{ .year }}</span>
+								<span class="summary-count">{{ .count }}</span>
+								<span class="summary-label">books</span>
 							</button>
 						{{- end -}}
 					</div>
@@ -163,9 +163,9 @@
 						<div class="summary-grid summary-grid-authors">
 							{{- range $topAuthors -}}
 								<button type="button" class="summary-card" data-filter-author="{{ .key }}" aria-pressed="false">
-									<div class="summary-name">{{ .name }}</div>
-									<div class="summary-count">{{ .count }}</div>
-									<div class="summary-label">books</div>
+									<span class="summary-name">{{ .name }}</span>
+									<span class="summary-count">{{ .count }}</span>
+									<span class="summary-label">books</span>
 								</button>
 							{{- end -}}
 						</div>
@@ -176,9 +176,9 @@
 						<div class="summary-grid">
 							{{- range $ratingRows -}}
 								<button type="button" class="summary-card" data-filter-rating="{{ .rating }}" aria-pressed="false">
-									<div class="summary-stars">{{ partial "books/stars.html" (int .rating) }}</div>
-									<div class="summary-count">{{ .count }}</div>
-									<div class="summary-label">books</div>
+									<span class="summary-stars">{{ partial "books/stars.html" (int .rating) }}</span>
+									<span class="summary-count">{{ .count }}</span>
+									<span class="summary-label">books</span>
 								</button>
 							{{- end -}}
 						</div>
@@ -192,11 +192,11 @@
 
 			<div class="books" data-library-table data-page-size="{{ $pageSize }}" data-books-url="{{ $booksJSON.RelPermalink }}">
 				<div class="book-header">
-					<button type="button" class="book-sort" data-sort="title" aria-sort="none">Title</button>
-					<button type="button" class="book-sort" data-sort="author" aria-sort="none">Author</button>
-					<button type="button" class="book-sort" data-sort="rating" aria-sort="none">Rating</button>
+					<button type="button" class="book-sort" data-sort="title">Title</button>
+					<button type="button" class="book-sort" data-sort="author">Author</button>
+					<button type="button" class="book-sort" data-sort="rating">Rating</button>
 					<span class="book-links-header">Links</span>
-					<button type="button" class="book-sort" data-sort="finished" aria-sort="none">Finished</button>
+					<button type="button" class="book-sort" data-sort="finished">Finished</button>
 				</div>
 
 				{{- range first $pageSize $rows -}}

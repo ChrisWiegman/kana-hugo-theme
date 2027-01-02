@@ -13,7 +13,6 @@ main .prevnext[hidden] { display: none; }
       font-weight: 600;
       letter-spacing: 0.07em;
       text-transform: uppercase;
-      opacity: 0.6;
       margin: 1.2rem 0 0.5rem;
 
       &:first-of-type {
@@ -68,6 +67,10 @@ main .prevnext[hidden] { display: none; }
         outline: 2px solid $link;
         outline-offset: 2px;
       }
+    }
+
+    .summary-card span {
+      display: block;
     }
 
     .summary-year,
@@ -155,12 +158,12 @@ main .prevnext[hidden] { display: none; }
           cursor: pointer;
         }
 
-        &[aria-sort="ascending"]::after {
+        &[data-dir="ascending"]::after {
           content: " ↑";
           opacity: 0.6;
         }
 
-        &[aria-sort="descending"]::after {
+        &[data-dir="descending"]::after {
           content: " ↓";
           opacity: 0.6;
         }
