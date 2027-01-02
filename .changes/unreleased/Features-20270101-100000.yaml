@@ -1,0 +1,3 @@
+kind: Features
+body: Every page links to the site's main RSS feed, then the notes feed, then its own. Posts and the blog page used to offer only the notes feed, and the notes archive listed its feed twice.
+time: 2027-01-01T10:00:00.000000-06:00

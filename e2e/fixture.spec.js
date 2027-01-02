@@ -117,6 +117,17 @@ test('Hugo\'s search index covers posts but not notes or the search page', () =>
 	expect(JSON.stringify(index)).toContain('"2026"');
 });
 
+test('every page links the main feed, the notes feed, and then its own, each once', () => {
+	const feeds = (file) => [...read(file).matchAll(/type="application\/rss\+xml" href="https:\/\/example\.com\/sub\/([^"]*)" title="([^"]*)"/g)].map((match) => [match[1], match[2]]);
+	const site = 'Tom &amp; &#34;Jo&#34; Blog';
+	const shared = [['index.xml', site], ['notes/index.xml', `${site} - Personal Notes`]];
+
+	expect(feeds('index.html')).toEqual(shared);
+	expect(feeds('posts/one/index.html')).toEqual(shared);
+	expect(feeds('notes/index.html')).toEqual(shared);
+	expect(feeds('categories/other/index.html')).toEqual([...shared, ['categories/other/index.xml', `${site} - Other`]]);
+});
+
 test('front matter in unusual shapes neither breaks the build nor gets lost', () => {
 	const post = read('posts/shapes/index.html');
 	const books = JSON.parse(read(read('library/index.html').match(/data-books-url="\/sub\/([^"]+)"/)[1]));

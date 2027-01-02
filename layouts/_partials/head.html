@@ -14,16 +14,19 @@
 {{- else -}}
   {{ .Summary | plainify | truncate 160 }}
 {{- end -}}">
-{{ with .OutputFormats.Get "rss" -}}
-{{ printf `
-<link rel="%s" type="%s" href="%s" title="%s" />` .Rel .MediaType.Type .Permalink (htmlEscape $.Site.Title) | safeHTML }}
+{{- /* The main feed comes first, then notes, then the page's own. */ -}}
+{{- $feeds := slice (dict "page" site.Home "title" $siteTitle) -}}
+{{- with site.GetPage "section" "notes" }}{{ $feeds = $feeds | append (dict "page" . "title" (printf "%s - Personal Notes" $siteTitle)) }}{{ end -}}
+{{- $feeds = $feeds | append (dict "page" . "title" (printf "%s - %s" $siteTitle .Title)) -}}
+{{- $seen := slice -}}
+{{- range $feed := $feeds -}}
+{{- with .page.OutputFormats.Get "rss" -}}
+{{- if and .Permalink (not (in $seen .Permalink)) -}}
+{{- $seen = $seen | append .Permalink }}
+<link rel="{{ .Rel }}" {{ printf `type="%s"` .MediaType.Type | safeHTMLAttr }} href="{{ .Permalink }}" title="{{ $feed.title }}" />
 {{- end -}}
-{{ with site.GetPage "section" "notes" -}}
-{{- with .OutputFormats.Get "rss" -}}
-{{ printf `
-<link rel="%s" type="%s" href="%s" title="%s" />` .Rel .MediaType.Type .Permalink (printf "%s - Personal Notes" $.Site.Title | htmlEscape) | safeHTML }}
 {{- end -}}
-{{- end -}}
+{{- end }}
 <link rel="canonical" href="{{ .Permalink }}" />
 {{- with and (partial "agents/enabled.html" .) (.OutputFormats.Get "markdown") }}
 <link rel="alternate" type="text/markdown" href="{{ .Permalink }}" title="{{ $.Title | default site.Title }} (Markdown)" />
