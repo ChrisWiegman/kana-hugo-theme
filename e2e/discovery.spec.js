@@ -2,7 +2,7 @@ const { createHash } = require('node:crypto');
 const { test, expect } = require('@playwright/test');
 
 function jsonLd(html) {
-	const match = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+	const match = html.match(/<script type="?application\/ld\+json"?>([\s\S]*?)<\/script>/);
 
 	expect(match).not.toBeNull();
 

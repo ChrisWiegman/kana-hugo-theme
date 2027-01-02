@@ -638,6 +638,8 @@ make test
 
 Runs Playwright browser tests (Chromium) against the dev site on port 1314, and builds the small site in `e2e/fixture` to check cases the dev site doesn't cover. Requires `hugo` on your `PATH`.
 
+`npm run e2e:minify` runs the same tests with the dev site minified, as `hugo --minify` publishes it. CI runs both.
+
 ### Linting
 
 ```sh

@@ -39,9 +39,8 @@ jobs:
             fail-fast: false
             matrix:
                 # The first is the minimum: keep it in sync with min_version in
-                # theme.toml and hugo.toml. Add the newest release after it
-                # once there is one.
-                hugo: ["0.173.2"]
+                # theme.toml and hugo.toml. The second is the newest release.
+                hugo: ["0.173.2", "0.174.0"]
 
         name: test (Hugo ${{ matrix.hugo }})
 
@@ -113,6 +112,13 @@ jobs:
             - name: Run Playwright tests
               run: npm run e2e:ci
               env:
+                  PLAYWRIGHT_BROWSERS_PATH: ~/.cache/ms-playwright
+                  HUGO_CACHEDIR: ${{ github.workspace }}/.hugo_cache
+
+            - name: Run Playwright tests against a minified build
+              run: npm run e2e:ci
+              env:
+                  E2E_MINIFY: "1"
                   PLAYWRIGHT_BROWSERS_PATH: ~/.cache/ms-playwright
                   HUGO_CACHEDIR: ${{ github.workspace }}/.hugo_cache
 

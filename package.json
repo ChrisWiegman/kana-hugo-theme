@@ -23,6 +23,7 @@
     "test": "playwright test",
     "e2e": "playwright test",
     "e2e:ci": "playwright test --reporter=dot",
+    "e2e:minify": "E2E_MINIFY=1 playwright test",
     "lint": "eslint ."
   },
   "devDependencies": {
