@@ -10,7 +10,6 @@
 
 	const clientUrl = searchResults && searchResults.dataset.client;
 	const fallbackUrl = (searchResults && searchResults.dataset.fallback) || '/';
-	const locale = document.documentElement.lang || undefined;
 
 	if (!searchResults) return;
 
@@ -53,20 +52,13 @@
 	function populateResults(results) {
 		const template = document.getElementById('search-result-template').innerHTML;
 		const fragment = document.createDocumentFragment();
-		const dateFormat = new Intl.DateTimeFormat(locale, {
-			day: 'numeric',
-			month: 'short',
-			year: 'numeric',
-		});
 
 		results.forEach((result, index) => {
-			const date = new Date((result.meta && result.meta.date) || NaN);
-			const displayDate = isNaN(date) ? '' : dateFormat.format(date);
 			const html = render(template, {
 				key: index,
 				title: escapeHtml(result.title || ''),
 				link: escapeHtml(result.url || ''),
-				date: escapeHtml(displayDate),
+				date: escapeHtml(displayDate(result.meta && result.meta.date)),
 			});
 
 			const wrapper = document.createElement('div');
@@ -76,6 +68,22 @@
 		});
 
 		searchResults.appendChild(fragment);
+	}
+
+	// Shows the day as written in the post, whatever time zone the reader is in.
+	function displayDate(value) {
+		const date = new Date(String(value).slice(0, 10));
+
+		if (isNaN(date)) return '';
+
+		const options = { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' };
+
+		try {
+			return date.toLocaleDateString(document.documentElement.lang || undefined, options);
+		} catch {
+			// The site's language isn't one the browser can parse.
+			return date.toLocaleDateString(undefined, options);
+		}
 	}
 
 	function escapeHtml(value) {

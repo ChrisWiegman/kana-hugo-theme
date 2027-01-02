@@ -218,12 +218,14 @@ test('notes have unique anchors that the feed links to', () => {
 	expect(feed).toContain('<guid isPermaLink="false">notes/2025/same.md</guid>');
 });
 
-test('configured paths keep the subdirectory', () => {
-	const html = read('posts/one/index.html');
+test('configured paths keep the subdirectory, and languages use hyphens', () => {
+	const html = read('posts/bundle/index.html');
 
 	expect(html).toContain('href="https://example.com/sub/policies"');
 	expect(html).toContain('href="https://example.com/sub/license/"');
 	expect(html).toContain('href="https://example.com/sub/favicon.ico"');
+	expect(html).toContain('<html lang="en-US"');
+	expect(read('index.xml')).toContain('<language>en-US</language>');
 });
 
 test('images load from the page bundle, and odd destinations do not break the build', () => {
@@ -289,5 +291,21 @@ test.describe('in a browser', () => {
 		expect(menu.y).toBeGreaterThanOrEqual(0);
 		expect(menu.y + menu.height).toBeLessThanOrEqual(header.height);
 		expect((await page.locator('main').boundingBox()).y).toBe(header.height);
+	});
+
+	test('search results show the post\'s own day in every time zone', async ({ browser }) => {
+		const context = await browser.newContext({ timezoneId: 'America/Los_Angeles' });
+		const page = await context.newPage();
+
+		await page.route('https://example.com/**', (route) => {
+			const { pathname } = new URL(route.request().url());
+			const file = path.join(output, 'public', pathname.replace(/^\/sub\//, '').replace(/\/$/, '/index.html'));
+
+			return route.fulfill({ body: fs.existsSync(file) ? fs.readFileSync(file) : '', contentType: types[path.extname(file).slice(1)] });
+		});
+		await page.goto(url('search/?s=second'));
+
+		await expect(page.locator('#search-results a.post', { hasText: 'Two' }).locator('.post-day')).toHaveText('Jan 2, 2026');
+		await context.close();
 	});
 });

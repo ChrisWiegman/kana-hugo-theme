@@ -8,7 +8,7 @@
 {{- $ISO8601 := "2006-01-02T15:04:05-07:00" -}}
 {{- $sections := partial "main-sections.html" . -}}
 {{- $home := site.Home.Permalink -}}
-{{- $lang := site.Language.Locale | default "en" -}}
+{{- $lang := replace (site.Language.Locale | default "en") "_" "-" -}}
 {{- $url := (partial "pager.html" .).url -}}
 {{- $description := partial "description.html" . -}}
 {{- $websiteID := printf "%s#website" $home -}}

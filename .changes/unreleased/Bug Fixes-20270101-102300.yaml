@@ -1,0 +1,3 @@
+kind: Bug Fixes
+body: Search results show the day a post was published in every time zone, and work with a locale such as en_US.
+time: 2027-01-01T10:23:00.000000-06:00

@@ -3,6 +3,7 @@
 # e2e/fixture.spec.js builds it and checks the output.
 title = 'Tom & "Jo" Blog'
 baseURL = "https://example.com/sub/"
+locale = "en_US"
 theme = "kana-hugo-theme"
 themesDir = "../../.."
 

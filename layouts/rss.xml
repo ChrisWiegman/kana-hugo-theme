@@ -15,7 +15,7 @@
     xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
 >
     <channel>
-        <language>{{ site.Language.Locale | default "en-US" }}</language>
+        <language>{{ replace (site.Language.Locale | default "en-US") "_" "-" }}</language>
         <title>{{ .Site.Title }}{{ if not .IsHome }}{{ with .Title }} - {{ . }}{{ end }}{{ end }}</title>
         <link>{{- .Permalink -}}</link>
         {{ with .OutputFormats.Get "RSS" -}}
