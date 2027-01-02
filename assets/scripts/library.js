@@ -186,10 +186,7 @@
 		if (count) {
 			count.textContent = matching;
 			count.nextSibling.textContent = matching === 1 ? ' book' : ' books';
-
-			if (count.previousSibling?.nodeType === Node.TEXT_NODE) {
-				count.previousSibling.textContent = activeFilter ? 'You\'re viewing ' : 'You\'re viewing all ';
-			}
+			count.previousSibling.textContent = activeFilter ? 'You\'re viewing ' : 'You\'re viewing all ';
 		}
 
 		if (filterLabel) {
