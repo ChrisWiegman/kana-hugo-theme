@@ -1,0 +1,19 @@
+{{- /*
+  Returns the anchor of each note in a section, keyed by the note's path. It is
+  the note's file name; when two notes share one, the oldest keeps it and the
+  others get their folder added, so existing links keep working.
+*/ -}}
+{{- $root := printf "%s/" .Path -}}
+{{- $s := newScratch -}}
+{{- $s.SetInMap "used" "main" true -}}
+{{- range .Pages.ByDate -}}
+{{- $id := path.Base .Path -}}
+{{- /* Every page from a content adapter has the adapter as its file. */ -}}
+{{- with .File }}{{ if not (strings.HasPrefix .LogicalName "_content.") }}{{ $id = .ContentBaseName }}{{ end }}{{ end -}}
+{{- $id = replaceRE `\s+` "-" $id -}}
+{{- if index ($s.Get "used") $id }}{{ $id = replace (strings.TrimPrefix $root .Path) "/" "-" }}{{ end -}}
+{{- if index ($s.Get "used") $id }}{{ $id = printf "%s-%d" $id (len ($s.Get "used")) }}{{ end -}}
+{{- $s.SetInMap "used" $id true -}}
+{{- $s.SetInMap "ids" .Path $id -}}
+{{- end -}}
+{{- return ($s.Get "ids" | default dict) -}}

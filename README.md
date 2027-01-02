@@ -196,6 +196,15 @@ cascade:
     disable: true
 ```
 
+Each note's anchor on the archive is its file name (spaces become hyphens). If two notes share a file name, the oldest keeps it and the others get their folder in front, such as `#2025-my-note`.
+
+All notes on an archive page share one HTML page, so headings with the same text in two notes get the same `id`, and links to them reach the first. Footnotes have the same problem unless your site's config gives each page its own prefix:
+
+```toml
+[markup.goldmark.extensions.footnote]
+enableAutoIDPrefix = true
+```
+
 When note pages exist, the theme links each note's title in the archive to its page and points the feed's `<link>` at it. Feed GUIDs don't change, so readers won't see notes again as new items. Individual note pages are marked `noindex, follow` and are never listed in the sitemap or the search index, so notes stay out of search results as individual pages while gaining permanent, citable URLs.
 
 Front matter:

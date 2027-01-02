@@ -32,20 +32,24 @@
         <sy:updatePeriod>hourly</sy:updatePeriod>
         <sy:updateFrequency>1</sy:updateFrequency>
 
-        {{- $pagerSize := $.Paginator.PagerSize -}}
-        {{ range $index, $page := $pages }}
+        {{- /* The archive page each note is on, for notes without a page of their own. */ -}}
+        {{- $archive := newScratch -}}
+        {{- range .Paginator.Pagers -}}
+            {{- $url := $.Permalink -}}
+            {{- if gt .PageNumber 1 }}{{ $url = strings.TrimSuffix "index.xml" .URL | absURL }}{{ end -}}
+            {{- range .Pages }}{{ $archive.SetInMap "urls" .Path $url }}{{ end -}}
+        {{- end -}}
+        {{- $ids := partialCached "notes/ids.html" . .Path -}}
+        {{ range $page := $pages }}
         <item>
             <title>{{ $page.Title }}</title>
-            {{- $pageNum := add (div $index $pagerSize) 1 -}}
-            {{- $pageLink := $.Permalink -}}
-            {{- if gt $pageNum 1 -}}
-                {{- $pageLink = printf "%spage/%d/" $pageLink $pageNum -}}
-            {{- end -}}
-            {{- $notesLink := printf "%s#%s" $pageLink $page.File.ContentBaseName -}}
+            {{- $notesLink := printf "%s#%s" (index ($archive.Get "urls") .Path | default $.Permalink) (index $ids .Path) -}}
             {{- /* Link to the note itself when note pages are rendered (see README). */ -}}
             {{- with $page.Permalink }}{{ $notesLink = . }}{{ end -}}
             <link>{{- $notesLink | chomp -}}</link>
-            <guid isPermaLink="false">{{ $page.File.Path }}</guid>
+            {{- $guid := .Path -}}
+            {{- with .File }}{{ if not (strings.HasPrefix .LogicalName "_content.") }}{{ $guid = .Path }}{{ end }}{{ end }}
+            <guid isPermaLink="false">{{ $guid }}</guid>
             {{- with site.Params.author }}
             <dc:creator>{{ . }}</dc:creator>
             {{- end }}

@@ -152,6 +152,21 @@ test('pages that are never rendered are not linked to', () => {
 	expect(read('sitemap.xml')).not.toContain('<loc></loc>');
 });
 
+test('notes have unique anchors that the feed links to', () => {
+	const ids = ['notes/index.html', 'notes/page/2/index.html'].map((file) => [...read(file).matchAll(/<article class="note" id="([^"]*)"/g)].map((match) => match[1]));
+	const feed = read('notes/index.xml');
+
+	expect(ids).toEqual([['it-works', '2025-same'], ['same', 'a-spaced-name']]);
+	expect([...feed.matchAll(/<title>[^<]*<\/title><link>([^<]*)</g)].map((match) => match[1])).toEqual([
+		'https://example.com/sub/notes/#it-works',
+		'https://example.com/sub/notes/#2025-same',
+		'https://example.com/sub/notes/page/2/#same',
+		'https://example.com/sub/notes/page/2/#a-spaced-name',
+	]);
+	// GUIDs stay as they were, so feed readers don't see old notes as new.
+	expect(feed).toContain('<guid isPermaLink="false">notes/2025/same.md</guid>');
+});
+
 test('configured paths keep the subdirectory', () => {
 	const html = read('posts/one/index.html');
 

@@ -1,7 +1,8 @@
 {{ define "main" }}
 <article class="archive">
     <div class="container">
-        {{ $paginator := .Paginator }}
+        {{- $paginator := .Paginator }}
+        {{- $ids := partialCached "notes/ids.html" . .Path }}
         <div class="content-header">
             <h1 class="post-title p-name">All Notes</h1>
             <p class="description"><span class="post-count">{{ $paginator.TotalNumberOfElements }}</span> notes found.</p>
@@ -12,9 +13,9 @@
             <div class="posts-group">
                 <h2 class="main-header">{{ partial "year.html" .Key }}</h2>
                 <ul class="notes">
-                    {{ range $index, $post := .Pages }}
-                    <li><article class="note"{{ with $post.File }} id="{{ .ContentBaseName }}"{{ end }}>
-                        <h3 class="note-title">{{ with $post.RelPermalink }}<a class="u-url" href="{{ . }}">{{ $post.Title }}</a>{{ else }}{{ $post.Title }}{{ end }}</h3>{{ if not .Date.IsZero }} <span class="note-day">{{ dateFormat "Jan 2" .Date }}</span>{{ end }}
+                    {{- range .Pages }}
+                    <li><article class="note" id="{{ index $ids .Path }}">
+                        <h3 class="note-title">{{ if .RelPermalink }}<a class="u-url" href="{{ .RelPermalink }}">{{ .Title }}</a>{{ else }}{{ .Title }}{{ end }}</h3>{{ if not .Date.IsZero }} <span class="note-day">{{ dateFormat "Jan 2" .Date }}</span>{{ end }}
                         {{ .Content }}
                     </article></li>
                     {{- end }}
