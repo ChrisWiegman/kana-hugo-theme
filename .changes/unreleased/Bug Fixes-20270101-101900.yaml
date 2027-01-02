@@ -1,0 +1,3 @@
+kind: Bug Fixes
+body: Menus wrap when they don't fit the header, including on minified sites, and links to headings stop below the header.
+time: 2027-01-01T10:19:00.000000-06:00

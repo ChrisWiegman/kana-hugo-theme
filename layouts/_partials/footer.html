@@ -1,12 +1,5 @@
 <nav aria-label="Footer navigation">
-	<ul class="menu">
-		{{ range .Site.Menus.footer.ByWeight }}
-		{{- /* Skip entries whose pageRef points at missing content, such as /notes on a site without notes. */}}
-		{{ if .URL }}
-		<li><a title="{{ .Title }}" href="{{ .URL | absURL }}">{{ .Name }}</a></li>
-		{{ end }}
-		{{ end }}
-	</ul>
+	{{ partial "menu.html" site.Menus.footer }}
 </nav>
 <div class="copyright"> <span class="copyright-date">Copyright© {{ now.Year }}</span>
 	{{- with site.Params.license }} | <a{{ with .title }} title="{{ . }}"{{ end }} href="{{ partial "site-path.html" .link | absURL }}" rel="license">{{ .name }}</a>{{ end -}}

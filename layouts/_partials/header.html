@@ -11,12 +11,5 @@
             src="{{ .Permalink }}"{{ if reflect.IsImageResourceProcessable . }} width="{{ div .Width 2 }}" height="{{ div .Height 2 }}"{{ else }} height="20"{{ end }} alt="" />{{- end -}}
         {{ site.Title }}</a></span>
 <nav aria-label="Main navigation">
-    <ul class="menu">
-        {{ range site.Menus.main.ByWeight }}
-        {{- /* Skip entries whose pageRef points at missing content, such as /notes on a site without notes. */}}
-        {{ if .URL }}
-        <li><a title="{{ .Title }}" href="{{ .URL | absURL }}">{{ .Name }}</a></li>
-        {{ end }}
-        {{ end }}
-    </ul>
+	{{ partial "menu.html" site.Menus.main }}
 </nav>

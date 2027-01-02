@@ -235,3 +235,32 @@ test('feeds survive "]]>" in a post or note', async ({ page }) => {
 
 	expect(read('posts/shapes/index.md')).toContain('[ref]: https://example.com/sub/file.txt');
 });
+
+test.describe('in a browser', () => {
+	const types = { css: 'text/css', html: 'text/html', js: 'text/javascript', json: 'application/json', svg: 'image/svg+xml' };
+	const url = (file) => `https://example.com/sub/${file}`;
+
+	// Serves the built files at the fixture's own address.
+	test.beforeEach(async ({ page }) => {
+		await page.route('https://example.com/**', (route) => {
+			const { pathname } = new URL(route.request().url());
+			const file = path.join(output, 'public', decodeURIComponent(pathname).replace(/^\/sub\//, '').replace(/(^|\/)$/, '$1index.html'));
+
+			return fs.existsSync(file)
+				? route.fulfill({ body: fs.readFileSync(file), contentType: types[path.extname(file).slice(1)] })
+				: route.fulfill({ status: 404, body: '' });
+		});
+	});
+
+	test('a long menu wraps inside the header, and anchors stop below it', async ({ page }) => {
+		await page.setViewportSize({ width: 320, height: 700 });
+		await page.goto(url('posts/shapes/'));
+
+		const header = await page.locator('header').boundingBox();
+		const menu = await page.locator('header .menu').boundingBox();
+
+		expect(menu.y).toBeGreaterThanOrEqual(0);
+		expect(menu.y + menu.height).toBeLessThanOrEqual(header.height);
+		expect((await page.locator('main').boundingBox()).y).toBe(header.height);
+	});
+});

@@ -30,3 +30,36 @@ page = ["html", "markdown"]
 
 [markup.highlight]
 noClasses = false
+
+[[menus.main]]
+name = "Blog"
+pageRef = "/blog"
+
+[[menus.main]]
+name = "Library"
+pageRef = "/library"
+
+[[menus.main]]
+name = "Notes"
+pageRef = "/notes"
+
+[[menus.main]]
+name = "Search"
+title = "Find things"
+pageRef = "/search"
+
+[[menus.main]]
+name = "Feed"
+url = "/index.xml"
+
+[[menus.main]]
+name = "Elsewhere"
+url = "https://example.net/"
+
+[[menus.main]]
+name = "More elsewhere"
+url = "https://example.net/more/"
+
+[[menus.main]]
+name = "Missing"
+pageRef = "/missing"
