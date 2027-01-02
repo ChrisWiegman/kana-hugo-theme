@@ -138,6 +138,19 @@ test('the search and 404 pages stay out of search engines', () => {
 	expect(read('404.html')).not.toMatch(/rel="canonical"|og:|twitter:|name="description"/);
 });
 
+test('descriptions are never empty and agree with Open Graph', () => {
+	expect(meta('index.html', 'description')).toBe('A fixture site.');
+	expect(meta('categories/other/index.html', 'description')).toBe('Posts about Other on Tom &amp; &#34;Jo&#34; Blog.');
+	expect(meta('categories/other/index.html', 'og:description')).toBe(meta('categories/other/index.html', 'description'));
+	expect(meta('posts/one/index.html', 'og:description')).toBe(meta('posts/one/index.html', 'description'));
+	expect(read('search/index.html')).not.toMatch(/name="description"|og:description/);
+});
+
+test('posts with an image allow large previews', () => {
+	expect(meta('posts/images/index.html', 'robots')).toBe('max-image-preview:large');
+	expect(meta('posts/two/index.html', 'robots')).toBeUndefined();
+});
+
 test('front matter in unusual shapes neither breaks the build nor gets lost', () => {
 	const post = read('posts/shapes/index.html');
 	const books = JSON.parse(read(read('library/index.html').match(/data-books-url="\/sub\/([^"]+)"/)[1]));

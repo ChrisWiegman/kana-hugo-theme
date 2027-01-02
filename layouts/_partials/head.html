@@ -55,6 +55,8 @@
 {{- end }}
 {{- if or $is404 (eq .Layout "search") (and .IsPage (eq .Section "notes")) }}
 <meta name="robots" content="noindex, follow" />
+{{- else if and .IsPage (in (partial "main-sections.html" .) .Section) (or (partial "clean-list.html" .Params.images) (strings.Contains .Content "<img")) }}
+<meta name="robots" content="max-image-preview:large" />
 {{- end }}
 {{- /* Each stylesheet compiles to its own css/<name>.css so the fingerprinted files are distinguishable. The hash only busts caches, so it is md5 to keep the name short, and same-origin files need no integrity attribute. */}}
 {{ $options := (dict "outputStyle" "compressed" "transpiler" "dartsass") }}
