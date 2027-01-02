@@ -4,7 +4,7 @@
     {{- if not (and .IsPage (eq .Section "notes")) }}{{ $pages = $pages | append . }}{{ end -}}
 {{- end -}}
 {{- $notesPages := where (where site.Pages "Section" "notes") "Kind" "page" -}}
-{{- $postsPages := where site.RegularPages "Section" "posts" -}}
+{{- $postsPages := partial "posts.html" . -}}
 {{- $booksPages := slice -}}
 {{- with site.GetPage "books" -}}
     {{- $booksPages = .Resources.ByType "page" -}}

@@ -1,10 +1,8 @@
 {{- /* .Plain keeps HTML entities (&rsquo;), which searches would never match, so contents are decoded. */ -}}
-{{- $main := site.Params.mainSections | default (slice "posts") -}}
-{{- $sections := cond (reflect.IsSlice $main) $main (slice $main) -}}
-{{- $searchPages := where site.RegularPages "Type" "page" -}}
-{{- $searchPosts := where site.RegularPages "Section" "in" $sections -}}
+{{- $posts := partial "posts.html" . -}}
+{{- $pages := where site.RegularPages "Type" "page" -}}
 {{- $index := slice -}}
-{{- range (union $searchPages $searchPosts) -}}
+{{- range (union $pages $posts) -}}
     {{- $index = $index | append (dict "title" .Title "tags" (partial "clean-list.html" .Params.tags) "categories" (partial "clean-list.html" .Params.categories) "contents" (.Plain | truncate 500 | htmlUnescape) "permalink" .RelPermalink "date" .Date "kind" (cond (eq .Type "page") "page" "post")) -}}
 {{- end -}}
 {{- $index | jsonify -}}

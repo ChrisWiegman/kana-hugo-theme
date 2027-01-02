@@ -1,0 +1,2 @@
+{{- /* Returns params.mainSections as a list, "posts" by default. A post is any page in one of these sections, whatever its type. */ -}}
+{{- return (partial "clean-list.html" site.Params.mainSections | default (slice "posts")) -}}

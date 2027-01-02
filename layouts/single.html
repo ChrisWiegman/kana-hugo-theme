@@ -1,7 +1,8 @@
 {{ define "main" }}
-{{- $showPostMeta := or (eq .Section "posts") (and (eq .Section "drafts") hugo.IsDevelopment) -}}
-{{- $isBlogPost := or (eq .Section "posts") (eq .Section "drafts") -}}
-<article class="h-entry"{{ if $isBlogPost }} itemscope itemtype="https://schema.org/BlogPosting"{{ end }}>
+{{- $isDraft := eq .Section "drafts" -}}
+{{- $isPost := in (partial "main-sections.html" .) .Section -}}
+{{- $showPostMeta := or $isPost (and $isDraft hugo.IsDevelopment) -}}
+<article class="h-entry"{{ if or $isPost $isDraft }} itemscope itemtype="https://schema.org/BlogPosting"{{ end }}>
     <div class="container">
         <div class="content-header">
             <h1 class="post-title" itemprop="name headline">{{ if and (eq .Section "drafts") hugo.IsDevelopment }}[DRAFT] {{ end }}{{ .Title }}</h1>
@@ -37,7 +38,7 @@
             {{ .Content}}
         </div>
     </div>
-    {{if eq .Section "posts"}}
+    {{- if $isPost }}
     <nav class="navigation prevnext" aria-label="Posts pagination">
         {{ $pages := .CurrentSection.Pages.ByWeight }}
         {{ with $pages.Prev . }}

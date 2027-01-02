@@ -9,7 +9,7 @@ themesDir = "../../.."
 [params]
 author = "Pat & Co"
 description = "A fixture site."
-mainSections = ["posts"]
+mainSections = "posts"
 headerIcon = "icon.svg"
 agents = true
 

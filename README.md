@@ -85,7 +85,7 @@ _merge = "shallow"
 | `identities` | string[] | Profile URLs for the author (Mastodon, GitHub, …). Emitted on the home page as `<link rel="me">` for profile verification and as `sameAs` in JSON-LD |
 | `description` | string | Site description for meta tags |
 | `subtitle` | string | Subtitle appended to the homepage title tag |
-| `mainSections` | string[] | Content sections included in the homepage post list, RSS feed, JSON index, and JSON-LD `BlogPosting` markup |
+| `mainSections` | string[] | Content sections that hold your posts (default `["posts"]`). Every page in them, whatever its `type`, is in the homepage and blog lists, RSS feed, JSON index, and llms.txt, and gets a date, tags, and `BlogPosting` markup |
 | `headerIcon` | string | Path (relative to `assets/`) to the icon shown in the site header. SVGs work too. A missing file logs a warning instead of failing the build |
 | `imageSizes` | int[] | Image widths (px) to generate in srcset. Defaults to `[1700, 1420, 850, 710, 600, 300]`, which covers the 850px content column at 1x and 2x |
 | `imageFormats` | string[] | Formats to encode content images in, most preferred first. The last one is the `<img>` fallback and the others become `<picture>` `<source>`s. Defaults to `["avif", "webp"]`; set `["webp"]` for plain `<img>` tags and faster builds. GIFs only use the fallback |

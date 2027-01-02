@@ -4,8 +4,8 @@
 
 	<div class="container">
 		<h2 class="main-header"><span>Recent Posts</span> {{ with site.GetPage "/blog" }}<a href="{{ .RelPermalink }}">View All</a>{{ end }}</h2>
-		{{- $posts := where site.RegularPages "Type" "in" site.Params.mainSections }}
-		{{/* In development mode, prepend drafts to the homepage */}}
+		{{- $posts := partial "posts.html" . }}
+		{{- /* In development mode, prepend drafts to the homepage */}}
 		{{- if hugo.IsDevelopment }}
 			{{- $drafts := where site.RegularPages "Type" "drafts" }}
 			{{- range $drafts }}

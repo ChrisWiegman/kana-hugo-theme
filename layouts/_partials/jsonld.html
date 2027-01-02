@@ -6,8 +6,7 @@
   action); other pages repeat only what's needed to identify them.
 */ -}}
 {{- $ISO8601 := "2006-01-02T15:04:05-07:00" -}}
-{{- $main := site.Params.mainSections | default (slice "posts") -}}
-{{- $sections := cond (reflect.IsSlice $main) $main (slice $main) -}}
+{{- $sections := partial "main-sections.html" . -}}
 {{- $home := site.Home.Permalink -}}
 {{- $lang := site.Language.Locale | default "en" -}}
 {{- $websiteID := printf "%s#website" $home -}}

@@ -1,0 +1,2 @@
+{{- /* Returns the published posts from params.mainSections in Hugo's default order. */ -}}
+{{- return (where site.RegularPages "Section" "in" (partial "main-sections.html" .)) -}}
