@@ -3,17 +3,11 @@
 	the same markup from the library's JSON data for rows past the first page, so
 	keep the two in sync (e2e/library.spec.js checks that they match).
 */ -}}
-<div class="book" data-title="{{ .titleKey }}" data-author="{{ .authorKey }}" data-rating="{{ .rating }}"
-	data-finished="{{ .finishedUnix }}" data-years="{{ delimit .years " " }}">
+<div class="book">
 	<h3 class="book-title">{{ .title }}</h3>
-	{{- with .author }}
-	<button type="button" class="book-meta book-author" data-filter-author="{{ $.authorKey }}">{{ . }}</button>
-	{{- end }}
-
-	<button type="button" class="book-meta book-rating" data-filter-rating="{{ .rating }}"
-		aria-label="Rating: {{ .rating }} out of 5">{{ partial "books/stars.html" .rating }}</button>
-	{{ partial "books/links.html" .page }}
-
+	{{- with .author }}<button type="button" class="book-meta book-author" data-filter-author="{{ $.authorKey }}">{{ . }}</button>{{ end -}}
+	<button type="button" class="book-meta book-rating" data-filter-rating="{{ .rating }}" aria-label="Rating: {{ .rating }} out of 5">{{ partial "books/stars.html" .rating }}</button>
+	{{- partial "books/links.html" .page -}}
 	<span class="book-meta book-date">
 		{{- range .dates -}}
 			<span class="date">{{ . }}</span>

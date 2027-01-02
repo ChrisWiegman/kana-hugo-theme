@@ -2,13 +2,15 @@
 {{- $isDraft := eq .Section "drafts" -}}
 {{- $isPost := in (partial "main-sections.html" .) .Section -}}
 {{- $showPostMeta := or $isPost (and $isDraft hugo.IsDevelopment) -}}
-<article class="h-entry"{{ if or $isPost $isDraft }} itemscope itemtype="https://schema.org/BlogPosting"{{ end }}>
+{{- /* JSON-LD says all of this and more, so the microdata is only for sites without it. */ -}}
+{{- $microdata := and (or $isPost $isDraft) (not site.Params.jsonld) -}}
+<article class="h-entry"{{ if $microdata }} itemscope itemtype="https://schema.org/BlogPosting"{{ end }}>
     <div class="container">
         <div class="content-header">
-            <h1 class="post-title" itemprop="name headline">{{ if and (eq .Section "drafts") hugo.IsDevelopment }}[DRAFT] {{ end }}{{ .Title }}</h1>
+            <h1 class="post-title p-name"{{ if $microdata }} itemprop="name headline"{{ end }}>{{ if and $isDraft hugo.IsDevelopment }}[DRAFT] {{ end }}{{ .Title }}</h1>
             {{- if $showPostMeta }}
             <div class="meta">
-                {{ if not .Date.IsZero }}<time class="dt-published" itemprop="datePublished" datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ dateFormat "Monday, 2 January, 2006" .Date }}</time> | {{ else if .Draft }}<span>Unpublished Draft</span> | {{ end }}<span class="reading-time">{{ .ReadingTime }} min read</span>
+                {{ if not .Date.IsZero }}<time class="dt-published"{{ if $microdata }} itemprop="datePublished"{{ end }} datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ dateFormat "Monday, 2 January, 2006" .Date }}</time> | {{ else if .Draft }}<span>Unpublished Draft</span> | {{ end }}<span class="reading-time">{{ .ReadingTime }} min read</span>
             </div>
             {{- with partial "clean-list.html" .Params.tags }}
             <div class="tags">
@@ -22,7 +24,7 @@
             {{- end }}
         </div>
 
-        <div class="content e-content" itemprop="articleBody">
+        <div class="content e-content"{{ if $microdata }} itemprop="articleBody"{{ end }}>
             {{- with partial "featured-image.html" . -}}
             {{- $image := . -}}
             {{- /* SVGs and other formats Hugo can't resize are used as they are. */ -}}

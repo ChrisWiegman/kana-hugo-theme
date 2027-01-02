@@ -1,8 +1,7 @@
-<div class="content e-content" itemprop="articleBody">
-    <h2 class="main-header"><span>Search Results</span> {{ with site.GetPage "/blog" }}<a href="{{ .RelPermalink }}">View All</a>{{ end }}</h2>
-    {{- $fallback := site.Home.RelPermalink -}}
-    {{- with site.GetPage "/blog" }}{{ $fallback = .RelPermalink }}{{ end -}}
-    {{- $client := "" -}}
-    {{- with site.SearchClient }}{{ with . | minify | fingerprint }}{{ $client = .RelPermalink }}{{ end }}{{ else }}{{ warnf "The search page needs Hugo's built-in search: remove enable = false from [search] in your site config." }}{{ end }}
+{{- $fallback := site.Home.RelPermalink -}}
+{{- $client := "" -}}
+<div class="content e-content">
+    <h2 class="main-header"><span>Search Results</span>{{ with site.GetPage "/blog" }}{{ $fallback = .RelPermalink }} <a href="{{ .RelPermalink }}">View All</a>{{ end }}</h2>
+    {{- with site.SearchClient }}{{ with . | minify | fingerprint "md5" }}{{ $client = .RelPermalink }}{{ end }}{{ else }}{{ warnf "The search page needs Hugo's built-in search: remove enable = false from [search] in your site config." }}{{ end }}
     <div id="search-results" data-client="{{ $client }}" data-fallback="{{ $fallback }}"></div>
 </div>

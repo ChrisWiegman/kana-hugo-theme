@@ -91,8 +91,8 @@ _merge = "shallow"
 | `imageFormats` | string[] | Formats to encode content images in, most preferred first. The last one is the `<img>` fallback and the others become `<picture>` `<source>`s. Defaults to `["avif", "webp"]`; set `["webp"]` for plain `<img>` tags and faster builds. GIFs only use the fallback |
 | `imageSizeString` | string | The HTML `sizes` attribute for responsive images: the image's displayed width as a CSS length (`px`, `vw`, or `calc()`, never `w`). Defaults to `"(max-width: 882px) calc(100vw - 2rem), 850px"`, which matches the theme's content column |
 | `OpenGraph` | bool | Emit Open Graph meta tags |
-| `TwitterCards` | bool | Emit Twitter Card meta tags |
-| `jsonld` | bool | Emit JSON-LD structured data (off by default) |
+| `TwitterCards` | bool | Emit Twitter Card meta tags. With `OpenGraph` also on, only the card type and `social.twitter` account are added, since X reads the rest from the Open Graph tags |
+| `jsonld` | bool | Emit JSON-LD structured data (off by default). Without it, posts carry basic microdata instead |
 | `jsonldBooks` | bool | Also describe every book on the library page in JSON-LD. Off by default, since it adds roughly 300 bytes per book to the page |
 | `FediverseCreator` | string | Fediverse handle for `fediverse:creator` meta tag (e.g. `"@user@instance.social"`) |
 | `MobileWebAppTitle` | string | `apple-mobile-web-app-title` meta value |

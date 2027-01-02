@@ -7,7 +7,7 @@
             <p class="description"><span class="post-count">{{ $pages.Len }}</span> posts found.</p>
         </div>
         {{ partial "form.html" . }}
-        {{- if eq .Data.Singular "category" -}}
+        {{ if eq .Data.Singular "category" -}}
         {{ partial "filter.html" . }}
         {{- end -}}
         {{ partial "posts-grouped.html" $pages }}

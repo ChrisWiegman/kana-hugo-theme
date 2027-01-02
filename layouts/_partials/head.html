@@ -6,7 +6,7 @@
 {{- $description := partial "description.html" . -}}
 {{- $is404 := eq .Kind "404" -}}
 {{- if .IsHome -}}
-<title>{{ $siteTitle }}{{ if isset .Site.Params "subtitle" }} - {{ .Site.Params.Subtitle }}{{- end -}}</title>
+<title>{{ $siteTitle }}{{ with site.Params.subtitle }} - {{ . }}{{ end }}</title>
 {{- else -}}
 <title>{{ .Title }}{{ if gt $pager.number 1 }} - Page {{ $pager.number }}{{ end }} - {{ $siteTitle }}</title>
 {{- end -}}
@@ -119,8 +119,11 @@
 {{- /* Hugo's template has its own idea of the URL and description, so those two are replaced. */}}
 {{ partial "opengraph.html" . | replaceRE `<meta property="og:(?:url|description)"[^>]*>\s*` "" | safeHTML }}
 {{- end -}}
-{{- if .Site.Params.TwitterCards -}}
-{{- partial "twitter_cards.html" . -}}
+{{- if site.Params.TwitterCards -}}
+{{- $twitter := partial "twitter_cards.html" . -}}
+{{- /* X falls back to the Open Graph tags, so the ones that repeat them are dropped. */ -}}
+{{- if site.Params.OpenGraph }}{{ $twitter = replaceRE `<meta name="twitter:(?:title|description|image)"[^>]*>\s*` "" $twitter }}{{ end -}}
+{{- $twitter | safeHTML -}}
 {{- end -}}
 {{- if site.Params.jsonld -}}
 {{- partial "jsonld.html" . -}}

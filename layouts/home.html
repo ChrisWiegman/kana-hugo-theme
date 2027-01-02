@@ -11,8 +11,8 @@
 		{{ partial "post-item.html" (dict "post" . "dateFormat" "2 Jan" "isDraft" true) }}
 			{{- end }}
 		{{- end }}
-		{{ range $index, $post := first 10 $posts }}
-			{{ partial "post-item.html" (dict "post" $post "dateFormat" "2 Jan") }}
+		{{- range first 10 $posts }}
+		{{ partial "post-item.html" (dict "post" . "dateFormat" "2 Jan") }}
 		{{- end }}
 	</div>
 </article>

@@ -22,15 +22,13 @@ test('year filter shows only books read in that year', async ({ page }) => {
 
 	await expect(yearBtn).toHaveAttribute('aria-pressed', 'true');
 
-	// All visible books should contain the selected year in their data-years
+	// All visible books should have been finished in the selected year
 	const visibleBooks = page.locator('.books .book:visible');
 	const count = await visibleBooks.count();
 
 	expect(count).toBeGreaterThan(0);
 	for (let i = 0; i < Math.min(count, 5); i++) {
-		const years = await visibleBooks.nth(i).getAttribute('data-years');
-
-		expect(years).toContain(year);
+		await expect(visibleBooks.nth(i).locator('.book-date')).toContainText(year);
 	}
 
 	await expect(page.locator('[data-filter-label]')).toContainText(`read in ${year}`);
@@ -54,7 +52,7 @@ test('author filter shows only books by that author', async ({ page }) => {
 
 	expect(count).toBeGreaterThan(0);
 	for (let i = 0; i < count; i++) {
-		await expect(visibleBooks.nth(i)).toHaveAttribute('data-author', authorKey);
+		await expect(visibleBooks.nth(i).locator('.book-author')).toHaveAttribute('data-filter-author', authorKey);
 	}
 
 	// book-count shows total filtered books (may exceed current page size)
@@ -81,7 +79,7 @@ test('rating filter shows only books with that rating', async ({ page }) => {
 
 	expect(count).toBeGreaterThan(0);
 	for (let i = 0; i < count; i++) {
-		await expect(visibleBooks.nth(i)).toHaveAttribute('data-rating', ratingKey);
+		await expect(visibleBooks.nth(i).locator('.book-rating')).toHaveAttribute('data-filter-rating', ratingKey);
 	}
 
 	// book-count shows total filtered books (may exceed current page size)
@@ -165,7 +163,7 @@ test('author summary card filters books', async ({ page }) => {
 
 	expect(count).toBeGreaterThan(0);
 	for (let i = 0; i < count; i++) {
-		await expect(visibleBooks.nth(i)).toHaveAttribute('data-author', authorKey);
+		await expect(visibleBooks.nth(i).locator('.book-author')).toHaveAttribute('data-filter-author', authorKey);
 	}
 
 	await expect(page.locator('[data-filter-clear]')).toBeVisible();
@@ -198,8 +196,17 @@ async function libraryData(page, request) {
 
 	expect(response.ok()).toBe(true);
 
-	return response.json();
+	// The JSON leaves out what library.js can work out for itself.
+	return (await response.json()).map((book) => ({
+		...book,
+		authorKey: book.author.toLowerCase(),
+		titleKey: book.title.toLowerCase(),
+		years: book.dates.map((date) => date.slice(-4)),
+	}));
 }
+
+const rowTitles = (page) => page.locator('.books .book .book-title').evaluateAll((titles) => titles.map((title) => title.textContent.toLowerCase()));
+const rowAuthors = (page) => page.locator('.books .book .book-author').evaluateAll((buttons) => buttons.map((button) => button.dataset.filterAuthor));
 
 async function waitForData(page) {
 	await expect(page.locator('[data-library-table][data-library-ready]')).toHaveCount(1);
@@ -227,18 +234,18 @@ function describeRows(rows) {
 		return { tag: node.tagName.toLowerCase(), attributes, children: [...node.childNodes].map(describe).filter(Boolean) };
 	};
 
-	return Object.fromEntries(rows.map((row) => [`${row.dataset.title}\n${row.dataset.author}`, describe(row)]));
+	return Object.fromEntries(rows.map((row) => [`${row.querySelector('.book-title').textContent}\n${row.querySelector('.book-author')?.textContent}`, describe(row)]));
 }
 
 test('library ships one page of books and publishes the full list as fingerprinted JSON', async ({ page, request }) => {
 	const response = await request.get('/library/');
 	const html = await response.text();
 
-	expect(html.match(/<div class="book" /g)).toHaveLength(PAGE_SIZE);
+	expect(html.match(/<div class="?book"?>/g)).toHaveLength(PAGE_SIZE);
 
-	const url = html.match(/data-books-url="([^"]+)"/)[1];
+	const url = html.match(/data-books-url="?([^" >]+)/)[1];
 
-	expect(url).toMatch(/books\.[0-9a-f]{64}\.json$/);
+	expect(url).toMatch(/books\.[0-9a-f]{32}\.json$/);
 
 	await page.goto('/library/');
 	const data = await libraryData(page, request);
@@ -249,19 +256,17 @@ test('library ships one page of books and publishes the full list as fingerprint
 
 	for (const book of data) {
 		expect(typeof book.title).toBe('string');
-		expect(typeof book.titleKey).toBe('string');
-		expect(typeof book.authorKey).toBe('string');
+		expect(typeof book.author).toBe('string');
 		expect(Number.isInteger(book.rating)).toBe(true);
 		expect(Number.isInteger(book.finished)).toBe(true);
-		expect(Array.isArray(book.years)).toBe(true);
 		expect(Array.isArray(book.dates)).toBe(true);
 	}
 
 	// The JSON is in the same default order as the server-rendered rows.
 	const firstKeys = await page.evaluate((source) => [...new DOMParser().parseFromString(source, 'text/html')
-		.querySelectorAll('.books .book')].map((row) => row.dataset.title), html);
+		.querySelectorAll('.books .book-title')].map((title) => title.textContent), html);
 
-	expect(data.slice(0, PAGE_SIZE).map((book) => book.titleKey)).toEqual(firstKeys);
+	expect(data.slice(0, PAGE_SIZE).map((book) => book.title)).toEqual(firstKeys);
 
 	const finished = data.map((book) => book.finished);
 
@@ -271,11 +276,11 @@ test('library ships one page of books and publishes the full list as fingerprint
 test('rows built from JSON match the server-rendered markup', async ({ page, request }) => {
 	const serverHtml = await (await request.get('/library/')).text();
 
-	// Break the keys on the server rows so library.js can't reuse them and has
+	// Change the titles of the server rows so library.js can't reuse them and has
 	// to build every row from the JSON instead.
 	await page.route('**/library/', async (route) => {
 		const response = await route.fetch();
-		const body = (await response.text()).replace(/(<div class="book" data-title=")/g, '$1unused-');
+		const body = (await response.text()).replace(/(<h3 class="?book-title"?>)/g, '$1unused-');
 
 		await route.fulfill({ response, body });
 	});
@@ -321,7 +326,7 @@ test('load more appends the next page of books without duplicates', async ({ pag
 	await page.locator('.prevnext .next').evaluate((link) => link.click());
 	await expect(page.locator('.books .book')).toHaveCount(PAGE_SIZE * 2);
 
-	const keys = await page.locator('.books .book').evaluateAll((rows) => rows.map((row) => row.dataset.title));
+	const keys = await rowTitles(page);
 
 	expect(new Set(keys).size).toBe(keys.length);
 	expect(keys).toEqual(data.slice(0, PAGE_SIZE * 2).map((book) => book.titleKey));
@@ -366,7 +371,7 @@ test('filters include books beyond the first page', async ({ page, request }) =>
 	await expect(page.locator('.books .book')).toHaveCount(Math.min(expected.length, PAGE_SIZE));
 	await expect(page.locator('[data-filter-label]')).toHaveText(` by ${expected[0].author}`);
 
-	const rows = await page.locator('.books .book').evaluateAll((items) => items.map((row) => row.dataset.author));
+	const rows = await rowAuthors(page);
 
 	expect(rows.every((key) => key === author)).toBe(true);
 	await expect(page.locator(`.books .book-author[data-filter-author="${author}"]`).first()).toHaveAttribute('aria-pressed', 'true');
@@ -399,7 +404,7 @@ test('sorting by title orders the whole library', async ({ page, request }) => {
 
 	const expected = await page.evaluate((keys) => keys.sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
 		|| a.localeCompare(b)).slice(0, 25), data.map((book) => book.titleKey));
-	const keys = await page.locator('.books .book').evaluateAll((rows) => rows.map((row) => row.dataset.title));
+	const keys = await rowTitles(page);
 
 	expect(keys).toEqual(expected);
 
@@ -415,7 +420,7 @@ test('sorting by rating puts the highest-rated books first', async ({ page }) =>
 	await page.locator('.book-sort[data-sort="rating"]').click();
 	await expect(page.locator('.book-sort[data-sort="rating"]')).toHaveAccessibleName(/, sorted descending$/);
 
-	const ratings = await page.locator('.books .book').evaluateAll((rows) => rows.map((row) => Number(row.dataset.rating)));
+	const ratings = await page.locator('.books .book').evaluateAll((rows) => rows.map((row) => Number(row.querySelector('.book-rating').dataset.filterRating)));
 
 	expect(ratings).toEqual([...ratings].sort((a, b) => b - a));
 	expect(ratings[0]).toBe(5);
@@ -425,13 +430,13 @@ test('the chosen sort is remembered across visits', async ({ page }) => {
 	await page.goto('/library/');
 	await waitForData(page);
 	await page.locator('.book-sort[data-sort="author"]').click();
-	const firstAuthor = await page.locator('.books .book').first().getAttribute('data-author');
+	const firstAuthor = await page.locator('.books .book-author').first().getAttribute('data-filter-author');
 
 	await page.reload();
 	await waitForData(page);
 
 	await expect(page.locator('.book-sort[data-sort="author"]')).toHaveAccessibleName(/, sorted ascending$/);
-	await expect(page.locator('.books .book').first()).toHaveAttribute('data-author', firstAuthor);
+	await expect(page.locator('.books .book-author').first()).toHaveAttribute('data-filter-author', firstAuthor);
 });
 
 test('filters and sorts clicked before the data loads are applied once it arrives', async ({ page, request }) => {
@@ -470,7 +475,7 @@ test('the library still works on the first page when the data fails to load', as
 	await expect(page.locator('.prevnext')).toBeHidden();
 
 	await page.locator('.book-sort[data-sort="title"]').click();
-	const keys = await page.locator('.books .book').evaluateAll((rows) => rows.map((row) => row.dataset.title));
+	const keys = await rowTitles(page);
 
 	expect(keys).toHaveLength(PAGE_SIZE);
 	expect(keys).toEqual([...keys].sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }) || a.localeCompare(b)));
@@ -478,7 +483,7 @@ test('the library still works on the first page when the data fails to load', as
 	const author = await page.locator('.books .book-author').first().getAttribute('data-filter-author');
 
 	await page.locator('.books .book-author').first().click();
-	const authors = await page.locator('.books .book').evaluateAll((rows) => rows.map((row) => row.dataset.author));
+	const authors = await rowAuthors(page);
 
 	expect(authors.length).toBeGreaterThan(0);
 	expect(authors.every((key) => key === author)).toBe(true);
@@ -503,7 +508,7 @@ test('the library script is fingerprinted so updates reach returning visitors', 
 
 	const script = page.locator('script[src*="/scripts/library."]');
 
-	await expect(script).toHaveAttribute('src', /library\.min\.[0-9a-f]{64}\.js$/);
-	await expect(script).toHaveAttribute('integrity', /^sha256-/);
+	await expect(script).toHaveAttribute('src', /library\.min\.[0-9a-f]{32}\.js$/);
+	await expect(script).not.toHaveAttribute('integrity');
 	await expect(page.locator('[data-library-ready]')).toHaveCount(1);
 });

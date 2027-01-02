@@ -2,7 +2,7 @@
 <ul class="menu">
 	{{- range .ByWeight }}
 	{{- if .URL }}
-	<li><a title="{{ .Title }}" href="{{ .URL | absURL }}">{{ .Name }}</a></li>
+	<li><a{{ if not (in (slice "" .Name) .Title) }} title="{{ .Title }}"{{ end }} href="{{ .URL | absURL }}">{{ .Name }}</a></li>
 	{{- end }}
 	{{- end }}
 </ul>

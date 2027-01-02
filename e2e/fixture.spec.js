@@ -156,9 +156,25 @@ test('descriptions are never empty and agree with Open Graph', () => {
 	expect(read('search/index.html')).not.toMatch(/name="description"|og:description/);
 });
 
-test('posts with an image allow large previews', () => {
+test('posts with an image allow large previews, and X tags do not repeat Open Graph', () => {
 	expect(meta('posts/images/index.html', 'robots')).toBe('max-image-preview:large');
 	expect(meta('posts/two/index.html', 'robots')).toBeUndefined();
+
+	expect(meta('posts/images/index.html', 'twitter:card')).toBe('summary_large_image');
+	expect(meta('posts/two/index.html', 'twitter:card')).toBe('summary');
+	expect(meta('posts/two/index.html', 'twitter:site')).toBe('@pat');
+	expect(read('posts/images/index.html')).not.toMatch(/twitter:(title|description|image)/);
+});
+
+test('posts carry microdata when JSON-LD is off, and other pages carry none', () => {
+	const post = read('posts/one/index.html');
+
+	expect(post).toContain('itemscope itemtype="https://schema.org/BlogPosting"');
+	expect(post).toMatch(/<time class="dt-published" itemprop="datePublished"/);
+
+	for (const file of ['search/index.html', 'library/index.html', 'blog/index.html']) {
+		expect(read(file)).not.toContain('itemprop');
+	}
 });
 
 test('the blog page links to the categories', () => {

@@ -17,7 +17,6 @@
 	const count = root.querySelector('.book-count');
 	const clear = root.querySelector('[data-filter-clear]');
 	const filterLabel = root.querySelector('[data-filter-label]');
-	const hint = root.querySelector('[data-sort-hint]');
 	const pageSize = Number(table.dataset.pageSize) || 25;
 	const storageKey = 'librarySort:v1';
 	const filterTypes = ['year', 'author', 'rating'];
@@ -27,20 +26,27 @@
 	let visible = pageSize;
 	let activeFilter;
 
-	const stars = (rating) => {
-		const filled = Math.max(0, Math.min(5, rating));
+	const stars = (rating) => '★'.repeat(rating) + '☆'.repeat(5 - rating);
 
-		return '★'.repeat(filled) + '☆'.repeat(5 - filled);
-	};
+	// Matches Hugo's lower, which maps one character at a time; toLowerCase() alone treats a final sigma differently.
+	const lower = (text) => Array.from(text, (character) => Array.from(character.toLowerCase())[0]).join('');
 
-	// A book read from a server-rendered row, used until (or if) the JSON fails to load.
-	const fromRow = (row) => ({
-		titleKey: row.dataset.title,
-		authorKey: row.dataset.author,
-		author: row.querySelector('.book-author')?.textContent.trim() || '',
-		rating: Number(row.dataset.rating) || 0,
-		finished: Number(row.dataset.finished) || 0,
-		years: row.dataset.years ? row.dataset.years.split(' ') : [],
+	// Fills in the values the JSON leaves out because they can be worked out from the rest.
+	const withKeys = (book) => ({
+		...book,
+		titleKey: lower(book.title),
+		authorKey: lower(book.author),
+		years: book.dates.map((date) => date.slice(-4)),
+	});
+
+	// A book read from a server-rendered row, used until (or if) the JSON fails to load. The rows
+	// are newest first, so their order stands in for the finished date.
+	const fromRow = (row, index, rows) => withKeys({
+		title: row.querySelector('.book-title').textContent,
+		author: row.querySelector('.book-author')?.textContent || '',
+		rating: Number(row.querySelector('.book-rating').dataset.filterRating),
+		finished: rows.length - index,
+		dates: [...row.querySelectorAll('.date:not(.date-empty)')].map((date) => date.textContent),
 		el: row,
 	});
 
@@ -60,12 +66,6 @@
 	const buildRow = (book) => {
 		const row = make('div', 'book');
 		const parts = [make('h3', 'book-title', book.title)];
-
-		row.dataset.title = book.titleKey;
-		row.dataset.author = book.authorKey;
-		row.dataset.rating = String(book.rating);
-		row.dataset.finished = String(book.finished);
-		row.dataset.years = book.years.join(' ');
 
 		if (book.author) {
 			const author = make('button', 'book-meta book-author', book.author);
@@ -235,16 +235,6 @@
 			button.setAttribute('aria-label', `${button.textContent}, sorted ${button.dataset.dir}`);
 		}
 
-		if (hint) {
-			const descriptions = {
-				finished: direction === -1 ? 'newest first' : 'oldest first',
-				rating: direction === -1 ? 'highest first' : 'lowest first',
-			};
-			const description = descriptions[key] || (direction === 1 ? 'ascending' : 'descending');
-
-			hint.innerHTML = `Sorted by <strong>${button?.textContent || key}</strong> (${description}). Click a column to change.`;
-		}
-
 		saveSort({ key, dir: direction });
 		renderRows();
 	};
@@ -259,13 +249,13 @@
 
 	// Swap in the full list. It starts with the books on the page in the same order, so their rows are reused.
 	const useData = (data) => {
-		books = data.map((book, index) => {
+		books = data.map((item, index) => {
+			const book = withKeys(item);
 			const shown = books[index];
 
-			return {
-				...book,
-				el: shown && shown.titleKey === book.titleKey && shown.authorKey === book.authorKey ? shown.el : undefined,
-			};
+			if (shown && shown.title === book.title && shown.author === book.author) book.el = shown.el;
+
+			return book;
 		});
 	};
 

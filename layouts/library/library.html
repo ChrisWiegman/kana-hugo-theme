@@ -15,32 +15,25 @@
 		{{- $rows := slice -}}
 
 		{{- range $books -}}
-			{{- $book := . -}}
-
-			{{- $title := $book.Title -}}
-			{{- $titleKey := lower (trim $title " ") -}}
-
-			{{- $author := partial "books/author.html" $book -}}
-			{{- $authorKey := lower (trim $author " ") -}}
-
-			{{- $rating := int (math.Round (partial "books/rating.html" $book)) -}}
-
+			{{- $title := replaceRE `\s+` " " .Title | strings.TrimSpace -}}
+			{{- $author := partial "books/author.html" . -}}
+			{{- $finished := partial "books/finished.html" . -}}
 			{{- $finishedUnix := 0 -}}
 			{{- $dates := slice -}}
 			{{- $years := slice -}}
-			{{- range $i, $date := partial "books/finished.html" $book -}}
+			{{- range $i, $date := $finished -}}
 				{{- if eq $i 0 }}{{ $finishedUnix = .Unix }}{{ end -}}
 				{{- $dates = $dates | append (.Format "02 Jan, 2006") -}}
 				{{- $years = $years | append (.Format "2006") -}}
 			{{- end -}}
 
 			{{- $rows = $rows | append (dict
-				"page" $book
+				"page" .
 				"title" $title
-				"titleKey" $titleKey
+				"titleKey" (lower $title)
 				"author" $author
-				"authorKey" $authorKey
-				"rating" $rating
+				"authorKey" (lower $author)
+				"rating" (int (math.Round (partial "books/rating.html" .)))
 				"finishedUnix" $finishedUnix
 				"dates" $dates
 				"years" (uniq $years)
@@ -52,7 +45,7 @@
 		{{- $rows = sort $rows "titleKey" "asc" -}}
 		{{- $rows = sort $rows "finishedUnix" "desc" -}}
 
-		{{/* ---- Full book list as JSON; only the first page is rendered as HTML ---- */}}
+		{{/* ---- Full book list as JSON; only the first page is rendered as HTML, and library.js works out the rest ---- */}}
 		{{- $pageSize := int (default 25 site.Params.pagerSize) -}}
 		{{- $data := slice -}}
 		{{- range $rows -}}
@@ -67,19 +60,16 @@
 			{{- end -}}
 			{{- $data = $data | append (dict
 				"title" .title
-				"titleKey" .titleKey
 				"author" .author
-				"authorKey" .authorKey
 				"rating" .rating
 				"finished" .finishedUnix
-				"years" .years
 				"dates" .dates
 				"links" $links
 				)
 			-}}
 		{{- end -}}
 		{{- $booksPath := strings.TrimPrefix "/" (path.Join .Path "books.json") -}}
-		{{- $booksJSON := resources.FromString $booksPath (jsonify $data) | fingerprint -}}
+		{{- $booksJSON := resources.FromString $booksPath (jsonify $data) | fingerprint "md5" -}}
 
 		<div class="content-header">
 			<h1 class="post-title p-name">{{ .Title | default "My Library" }}</h1>
@@ -87,7 +77,7 @@
 				{{if eq (len $rows) 1}}book{{else}}books{{end}}<span data-filter-label hidden></span>.</p>
 		</div>
 
-		<div class="content e-content" itemprop="articleBody">
+		<div class="content e-content">
 			{{ .Content }}
 
 			{{/* ---- Summary: books read by year ---- */}}
@@ -210,8 +200,7 @@
 			{{- end -}}
 		</div>
 	</div>
-	{{- $library := resources.Get "scripts/library.js" -}}
-	{{- $js := $library | resources.Minify | fingerprint -}}
-	<script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
+	{{- $js := resources.Get "scripts/library.js" | resources.Minify | fingerprint "md5" -}}
+	<script defer src="{{ $js.RelPermalink }}"></script>
 </article>
 {{- end -}}

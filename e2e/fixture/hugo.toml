@@ -1,6 +1,7 @@
 # A small site for the cases the dev site doesn't cover: served from a
-# subdirectory, with special characters in its names, and with taxonomy feeds.
-# e2e/fixture.spec.js builds it and checks the output.
+# subdirectory, with special characters in its names, with taxonomy feeds, and
+# with front matter in every shape people write it in. JSON-LD is off, so posts
+# carry microdata. e2e/fixture.spec.js builds it and checks the output.
 title = 'Tom & "Jo" Blog'
 baseURL = "https://example.com/sub/"
 locale = "en_US"
@@ -24,6 +25,9 @@ TwitterCards = true
 [params.license]
 name = "A license"
 link = "/license/"
+
+[params.social]
+twitter = "pat"
 
 
 [outputs]

@@ -1,0 +1,3 @@
+kind: Features
+body: Pages are lighter. The library's book list is about a quarter smaller, scripts have shorter names, and the head no longer repeats Open Graph tags for X or adds microdata next to JSON-LD.
+time: 2027-01-01T10:03:00.000000-06:00
