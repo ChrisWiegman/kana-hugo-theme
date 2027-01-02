@@ -1,0 +1,8 @@
+{{- /* Returns a book's rating as a number from 0 (not rated) to 5. Half stars are kept; the library page rounds them. */ -}}
+{{- $rating := 0.0 -}}
+{{- with .Params.rating -}}
+{{- with try (float .) -}}
+{{- if .Err }}{{ warnf "Ignoring the rating of %q: %v is not a number." $.Path $.Params.rating }}{{ else }}{{ $rating = math.Max 0 (math.Min 5 .Value) }}{{ end -}}
+{{- end -}}
+{{- end -}}
+{{- return $rating -}}

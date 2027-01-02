@@ -1,0 +1,2 @@
+{{- /* Renders a whole-number rating as five stars. */ -}}
+{{- strings.Repeat . "★" }}{{ strings.Repeat (sub 5 .) "☆" -}}

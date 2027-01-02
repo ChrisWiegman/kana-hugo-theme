@@ -11,5 +11,5 @@
 {{ range $books -}}
 {{- $finished := slice -}}
 {{- range partial "books/finished.html" . | collections.Reverse }}{{ $finished = $finished | append (.Format "2006-01-02") }}{{ end -}}
-- {{ .Title }}{{ with .Params.author }} by {{ . }}{{ end }}{{ with .Params.rating }} — {{ . }}/5{{ end }}{{ with $finished }} — finished {{ delimit . ", " }}{{ end }}{{ with .Params.reference.isbn }} — ISBN {{ . }}{{ end }}
+- {{ .Title }}{{ with .Params.author }} by {{ . }}{{ end }}{{ with partial "books/rating.html" . }} — {{ . }}/5{{ end }}{{ with $finished }} — finished {{ delimit . ", " }}{{ end }}{{ with .Params.reference.isbn }} — ISBN {{ . }}{{ end }}
 {{ end -}}

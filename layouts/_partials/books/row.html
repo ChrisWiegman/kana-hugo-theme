@@ -9,12 +9,7 @@
 	<button type="button" class="book-meta book-author" data-filter-author="{{ .authorKey }}">{{ .author }}</button>
 
 	<button type="button" class="book-meta book-rating" data-filter-rating="{{ .rating }}"
-		aria-label="Rating: {{ .rating }} out of 5">
-		{{- range seq 1 5 -}}
-			{{- if le . $.rating -}}★
-			{{- else -}}☆
-			{{- end -}}
-		{{- end -}}</button>
+		aria-label="Rating: {{ .rating }} out of 5">{{ partial "books/stars.html" .rating }}</button>
 	{{ partial "books/links.html" .page }}
 
 	<span class="book-meta book-date">

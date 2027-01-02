@@ -179,7 +179,7 @@ test('front matter in unusual shapes neither breaks the build nor gets lost', ()
 	expect(read('index.html')).toContain('href="/sub/posts/shapes/"');
 	expect(JSON.parse(read('index.json')).find((page) => page.title === 'Shapes')).toMatchObject({ kind: 'post', tags: ['solo'], categories: [] });
 
-	expect(book('Over')).toMatchObject({ dates: ['05 May, 2023'] });
+	expect(book('Over')).toMatchObject({ rating: 5, dates: ['05 May, 2023'] });
 	expect(book('Greek').dates).toEqual([]);
 	expect(book('Bad date')).toMatchObject({ rating: 4, dates: [] });
 });

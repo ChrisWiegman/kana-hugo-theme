@@ -248,7 +248,7 @@ Front matter:
 ```toml
 title    = "Book Title"
 author   = "Author Name"
-rating   = 4
+rating   = 4                # 0 (not rated) to 5
 
 finished = ["2024-10-23"]   # multiple dates supported for re-reads
 
@@ -264,7 +264,7 @@ isbn = "9780000000000"
 asin = "B000000000"
 ```
 
-Write dates as `YYYY-MM-DD`. A date that Hugo can't read is skipped with a warning in the build log.
+Write dates as `YYYY-MM-DD`. A date or rating that Hugo can't read is skipped with a warning in the build log.
 
 `cover` is stored for use by your own templates; the library page does not display it yet. `reference.isbn` is included in the library's Markdown output and, with `jsonldBooks`, its JSON-LD. New books can be scaffolded with `hugo new books/author-name/book-title.md`, which uses the `books` archetype.
 

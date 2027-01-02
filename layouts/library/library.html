@@ -23,7 +23,7 @@
 			{{- $author := default "" $book.Params.author -}}
 			{{- $authorKey := lower (trim $author " ") -}}
 
-			{{- $rating := int (default 0 $book.Params.rating) -}}
+			{{- $rating := int (math.Round (partial "books/rating.html" $book)) -}}
 
 			{{- $finishedUnix := 0 -}}
 			{{- $dates := slice -}}
@@ -139,7 +139,7 @@
 
 			{{- $ratingRows := slice -}}
 			{{- range $r, $count := $ratingCounts -}}
-				{{- $ratingRows = $ratingRows | append (dict "rating" $r "ratingInt" (int $r) "count" $count) -}}
+				{{- $ratingRows = $ratingRows | append (dict "rating" $r "count" $count) -}}
 			{{- end -}}
 			{{- $ratingRows = sort $ratingRows "rating" "desc" -}}
 
@@ -175,10 +175,8 @@
 						<h3 class="summary-section-label">By Rating</h3>
 						<div class="summary-grid">
 							{{- range $ratingRows -}}
-								{{- $ri := .ratingInt -}}
 								<button type="button" class="summary-card" data-filter-rating="{{ .rating }}" aria-pressed="false">
-									<div class="summary-stars">{{- range seq 1 5 -}}{{- if le . $ri -}}★{{- else -}}☆{{- end -}}{{- end -}}
-									</div>
+									<div class="summary-stars">{{ partial "books/stars.html" (int .rating) }}</div>
 									<div class="summary-count">{{ .count }}</div>
 									<div class="summary-label">books</div>
 								</button>
