@@ -20,7 +20,7 @@
   "title" site.Title
   "version" $version
   "description" ($cfg.description | default (printf "Search and read %s: find posts and pages, list recent posts, and get any page as Markdown. Read-only, no sign-in." site.Title))
-  "websiteUrl" ("/" | absURL)
+  "websiteUrl" ("" | absURL)
   "remotes" (slice (dict "type" "streamable-http" "url" $endpoint "supportedProtocolVersions" $versions))
   "serverInfo" (dict "name" $name "title" site.Title "version" $version)
   "transport" (dict "type" "streamable-http" "endpoint" $endpoint)

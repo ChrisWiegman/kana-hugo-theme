@@ -16,7 +16,7 @@
 {{- $src = $image.RelPermalink -}}
 {{- else -}}
 {{- /* A remote URL or a file in static/. */ -}}
-{{- if not (urls.Parse $src).IsAbs }}{{ $src = $src | relURL }}{{ end -}}
+{{- if not (urls.Parse $src).IsAbs }}{{ $src = partial "site-path.html" $src | relURL }}{{ end -}}
 {{- end -}}
 {{- with $sources }}<picture>{{ . | safeHTML }}{{ end -}}
 <img src="{{ $src }}" width="{{ $width }}" height="{{ $height }}" alt="{{ $alt }}" />

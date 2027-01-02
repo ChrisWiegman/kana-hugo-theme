@@ -8,7 +8,7 @@
 {{ . }}
 {{ end }}
 {{- with site.Params.author }}
-Written by {{ . }}{{ with site.Params.authorURL }} ({{ . | absURL }}){{ end }}. Links point to a Markdown version of each page where one is available.
+Written by {{ . }}{{ with site.Params.authorURL }} ({{ partial "site-path.html" . | absURL }}){{ end }}. Links point to a Markdown version of each page where one is available.
 {{ end }}
 {{- $pages := slice -}}
 {{- range (where site.RegularPages "Section" "").ByTitle -}}

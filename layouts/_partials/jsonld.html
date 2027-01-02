@@ -16,7 +16,7 @@
 {{- /* Author */ -}}
 {{- $person := dict -}}
 {{- with site.Params.author -}}
-{{- $person = dict "@type" "Person" "@id" $personID "name" . "url" (site.Params.authorURL | default "/" | absURL) -}}
+{{- $person = dict "@type" "Person" "@id" $personID "name" . "url" (partial "site-path.html" (site.Params.authorURL | default "") | absURL) -}}
 {{- if $.IsHome }}{{ with site.Params.identities }}{{ $person = merge $person (dict "sameAs" .) }}{{ end }}{{ end -}}
 {{- $graph = $graph | append $person -}}
 {{- end -}}

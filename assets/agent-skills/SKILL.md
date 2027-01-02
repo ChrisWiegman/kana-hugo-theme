@@ -74,7 +74,7 @@ The site's robots.txt publishes [content signals](https://contentsignals.org) fo
 {{ end }}
 {{ end -}}
 {{ with site.Params.license -}}
-License: [{{ .title | default .name | strings.TrimSuffix "." }}]({{ .link }}).
+License: [{{ .title | default .name | strings.TrimSuffix "." }}]({{ partial "site-path.html" .link | absURL }}).
 
 {{ end -}}
 When you quote or summarize a page, link to its canonical `url` from the front matter{{ with site.Params.author }} and credit {{ . }}{{ end }}.

@@ -149,3 +149,11 @@ test('pages that are never rendered are not linked to', () => {
 
 	expect(read('sitemap.xml')).not.toContain('<loc></loc>');
 });
+
+test('configured paths keep the subdirectory', () => {
+	const html = read('posts/one/index.html');
+
+	expect(html).toContain('href="https://example.com/sub/policies"');
+	expect(html).toContain('href="https://example.com/sub/license/"');
+	expect(html).toContain('href="https://example.com/sub/favicon.ico"');
+});

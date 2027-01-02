@@ -37,7 +37,7 @@
     "name" "Read a page"
     "description" (printf "Returns a page on %s as Markdown, with front matter giving its title, canonical URL, dates, and tags. Send the page's URL or path." $title)
     "tags" (slice "read" "markdown" "content")
-    "examples" (slice ("/about/" | absURL) "{\"skill\": \"read\", \"url\": \"/about/\"}")
+    "examples" (slice ("about/" | absURL) "{\"skill\": \"read\", \"url\": \"/about/\"}")
     "inputModes" (slice "text/plain" "application/json")
     "outputModes" (slice "text/markdown")
   )
@@ -53,7 +53,7 @@
   "url" $endpoint
   "preferredTransport" "JSONRPC"
   "protocolVersion" "0.3"
-  "provider" (dict "organization" (site.Params.author | default $title) "url" ("/" | absURL))
+  "provider" (dict "organization" (site.Params.author | default $title) "url" ("" | absURL))
   "capabilities" (dict "streaming" false "pushNotifications" false "extendedAgentCard" false)
   "defaultInputModes" (slice "text/plain" "application/json")
   "defaultOutputModes" (slice "text/plain" "text/markdown" "application/json")

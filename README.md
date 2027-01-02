@@ -96,7 +96,7 @@ _merge = "shallow"
 | `jsonldBooks` | bool | Also describe every book on the library page in JSON-LD. Off by default, since it adds roughly 300 bytes per book to the page |
 | `FediverseCreator` | string | Fediverse handle for `fediverse:creator` meta tag (e.g. `"@user@instance.social"`) |
 | `MobileWebAppTitle` | string | `apple-mobile-web-app-title` meta value |
-| `policies` | string | Path to a policies page linked in the footer |
+| `policies` | string | Path to a policies page linked in the footer, such as `"/policies/"`. On a site served from a subdirectory, this and the other paths here are relative to that subdirectory |
 | `pagerSize` | int | Number of books shown per batch in the library (default `25`) |
 | `agents` | bool | Turn on AI and agent features: llms.txt, Markdown page versions, discovery files, and agent endpoints. Off by default; see [AI and Agent Discovery](#ai-and-agent-discovery) |
 | `llms` | object | Options for `llms.txt`; see [AI and Agent Discovery](#ai-and-agent-discovery) |

@@ -12,6 +12,7 @@
 {{- $image = or (.Page.Resources.Get $path) (resources.Get $path) -}}
 {{- end -}}
 {{- $src := .Destination -}}
+{{- if and (not $u.IsAbs) (strings.HasPrefix $src "/") }}{{ $src = partial "site-path.html" $src | relURL }}{{ end -}}
 {{- $width := "" -}}
 {{- $height := "" -}}
 {{- $srcSet := "" -}}

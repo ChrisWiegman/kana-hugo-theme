@@ -12,7 +12,7 @@
 {{- with site.Home.OutputFormats.Get "llms" }}{{ $doc = .Permalink }}{{ end -}}
 {{- end -}}
 {{- $entry := dict
-  "anchor" ("/" | absURL)
+  "anchor" ("" | absURL)
   "service-desc" (slice (dict "href" $openapi.Permalink "type" "application/vnd.oai.openapi+json"))
 -}}
 {{- with $doc }}{{ $entry = merge $entry (dict "service-doc" (slice (dict "href" . "type" "text/markdown"))) }}{{ end -}}

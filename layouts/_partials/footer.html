@@ -8,8 +8,7 @@
 		{{ end }}
 	</ul>
 </nav>
-<div class="copyright"> <span class="copyright-date">Copyright© {{ now.Year }}</span>{{- if isset .Site.Params
-	"license" }} | <a title="{{ .Site.Params.License.Title }}" href="{{ .Site.Params.License.Link | absURL }}"
-		rel="license">{{ .Site.Params.License.Name }}</a>{{- end -}}{{- if isset .Site.Params "policies"}} |
-	<a href="{{ .Site.Params.Policies | absURL }}">Policies</a>{{- end -}}
+<div class="copyright"> <span class="copyright-date">Copyright© {{ now.Year }}</span>
+	{{- with site.Params.license }} | <a{{ with .title }} title="{{ . }}"{{ end }} href="{{ partial "site-path.html" .link | absURL }}" rel="license">{{ .name }}</a>{{ end -}}
+	{{- with site.Params.policies }} | <a href="{{ partial "site-path.html" . | absURL }}">Policies</a>{{ end -}}
 </div>

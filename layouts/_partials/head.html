@@ -97,7 +97,7 @@
 {{- $siteStyle := . | css.Sass (merge $options (dict "targetPath" "css/site.css")) | minify | fingerprint "md5" -}}
 <link rel="stylesheet" href="{{ $siteStyle.Permalink }}" />
 {{- end -}}
-<link rel="icon" type="image/x-icon" href="{{ "/favicon.ico" | absURL }}" />
+<link rel="icon" type="image/x-icon" href="{{ "favicon.ico" | absURL }}" />
 {{- if isset .Site.Params "mobilewebapptitle" -}}
 <meta name="apple-mobile-web-app-title" content="{{ .Site.Params.MobileWebAppTitle }}" />
 {{- end -}}

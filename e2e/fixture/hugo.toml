@@ -14,7 +14,12 @@ author = "Pat & Co"
 description = "A fixture site."
 mainSections = "posts"
 headerIcon = "icon.svg"
+policies = "/policies"
 agents = true
+[params.license]
+name = "A license"
+link = "/license/"
+
 
 [outputs]
 home = ["html", "rss", "json", "llms"]

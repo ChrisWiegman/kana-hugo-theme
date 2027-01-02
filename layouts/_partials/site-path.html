@@ -1,0 +1,11 @@
+{{- /*
+  Strips the leading slash from a path such as /policies, so that absURL and
+  relURL keep the subdirectory of a site that is served from one. Other URLs,
+  and paths that already include the subdirectory, are returned as they are.
+*/ -}}
+{{- $path := string . -}}
+{{- $base := (urls.Parse site.BaseURL).Path | default "/" -}}
+{{- if and (strings.HasPrefix $path "/") (not (strings.HasPrefix $path "//")) (or (eq $base "/") (not (strings.HasPrefix $path $base))) -}}
+{{- $path = strings.TrimPrefix "/" $path -}}
+{{- end -}}
+{{- return $path -}}
