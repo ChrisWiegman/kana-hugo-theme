@@ -1,0 +1,3 @@
+kind: Bug Fixes
+body: Tag links follow your permalink settings, and tags without a page are shown as text.
+time: 2027-01-01T10:15:00.000000-06:00

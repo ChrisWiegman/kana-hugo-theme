@@ -120,7 +120,7 @@ test('front matter in unusual shapes neither breaks the build nor gets lost', ()
 	const books = JSON.parse(read(read('library/index.html').match(/data-books-url="\/sub\/([^"]+)"/)[1]));
 	const book = (title) => books.find((item) => item.title === title);
 
-	expect(post).toContain('href="/sub/tags/solo/"');
+	expect(post).toContain('<a href="/sub/tags/solo/">solo</a>');
 	expect(post).toContain('<time ');
 	// The post has a type of its own, but it is in mainSections, so it's listed everywhere.
 	expect(read('index.html')).toContain('href="/sub/posts/shapes/"');

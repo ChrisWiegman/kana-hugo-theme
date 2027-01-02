@@ -12,12 +12,14 @@
             </div>
             {{- with partial "clean-list.html" .Params.tags }}
             <div class="tags">
-                {{ range . }}
-                <a href="{{ printf "tags/%s/" (urlize .) | relLangURL }}" title="{{ . }}">{{ . }}</a>
-                {{ end }}
+                {{- range $.GetTerms "tags" }}
+                {{ if .RelPermalink }}<a href="{{ .RelPermalink }}">{{ .Data.Term }}</a>{{ else }}{{ .Data.Term }}{{ end }}
+                {{- else }}
+                {{ delimit . ", " }}
+                {{- end }}
             </div>
-            {{ end }}
-            {{ end }}
+            {{- end }}
+            {{- end }}
         </div>
 
         <div class="content e-content" itemprop="articleBody">
