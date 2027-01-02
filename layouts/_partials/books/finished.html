@@ -1,0 +1,8 @@
+{{- /* Returns the dates a book was finished, newest first. A date Hugo can't read is skipped with a warning. */ -}}
+{{- $dates := slice -}}
+{{- range $raw := partial "clean-list.html" .Params.finished -}}
+{{- with try (time $raw) -}}
+{{- if .Err }}{{ warnf "Ignoring a finished date of %q: %v is not a date. Use YYYY-MM-DD." $.Path $raw }}{{ else }}{{ $dates = $dates | append .Value }}{{ end -}}
+{{- end -}}
+{{- end -}}
+{{- return (sort $dates "value" "desc") -}}

@@ -40,8 +40,10 @@ test('taxonomy and section feeds list only their own posts', () => {
 	const titles = (file) => [...read(file).matchAll(/<item>\s*<title>([^<]*)</g)].map((match) => match[1]);
 	const channel = (file) => read(file).split('<item>')[0];
 
-	expect(titles('index.xml')).toEqual(['Two', 'One', 'Images', 'Code', 'Quotes']);
-	expect(titles('posts/index.xml')).toEqual(['Two', 'One', 'Images', 'Code', 'Quotes']);
+	const posts = ['Two', 'One', 'Images', 'Code', 'Quotes', 'Shapes'];
+
+	expect(titles('index.xml')).toEqual(posts);
+	expect(titles('posts/index.xml')).toEqual(posts);
 	expect(titles('categories/other/index.xml')).toEqual(['Two']);
 	expect(channel('categories/other/index.xml')).toContain('<link>https://example.com/sub/categories/other/</link>');
 	expect(channel('index.xml')).toContain('<link>https://example.com/sub/</link>');
@@ -111,4 +113,17 @@ test('Hugo\'s search index covers posts but not notes or the search page', () =>
 	expect(urls.some((url) => url.endsWith('/posts/quotes/'))).toBe(true);
 	expect(urls.filter((url) => /\/(notes|search)\//.test(url))).toEqual([]);
 	expect(JSON.stringify(index)).toContain('"2026"');
+});
+
+test('front matter in unusual shapes neither breaks the build nor gets lost', () => {
+	const post = read('posts/shapes/index.html');
+	const books = JSON.parse(read(read('library/index.html').match(/data-books-url="\/sub\/([^"]+)"/)[1]));
+	const book = (title) => books.find((item) => item.title === title);
+
+	expect(post).toContain('href="/sub/tags/solo/"');
+	expect(JSON.parse(read('index.json')).find((page) => page.title === 'Shapes')).toMatchObject({ kind: 'post', tags: ['solo'], categories: [] });
+
+	expect(book('Over')).toMatchObject({ dates: ['05 May, 2023'] });
+	expect(book('Greek').dates).toEqual([]);
+	expect(book('Bad date')).toMatchObject({ rating: 4, dates: [] });
 });

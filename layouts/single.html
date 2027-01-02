@@ -9,9 +9,9 @@
             <div class="meta">
                 {{ if .Date.IsZero }}<span>Unpublished Draft</span>{{ else }}<time class="dt-published" itemprop="datePublished" datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ dateFormat "Monday, 2 January, 2006" .Date }}</time>{{ end }} | <span class="reading-time">{{ .ReadingTime }} min read</span>
             </div>
-            {{- if .Params.tags }}
+            {{- with partial "clean-list.html" .Params.tags }}
             <div class="tags">
-                {{ range .Params.tags }}
+                {{ range . }}
                 <a href="{{ printf "tags/%s/" (urlize .) | relLangURL }}" title="{{ . }}">{{ . }}</a>
                 {{ end }}
             </div>

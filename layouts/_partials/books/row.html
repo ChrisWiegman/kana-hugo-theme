@@ -18,10 +18,8 @@
 	{{ partial "books/links.html" .page }}
 
 	<span class="book-meta book-date">
-		{{- if gt (len .finishedDisplays) 0 -}}
-			{{- range .finishedDisplays -}}
-				<span class="date">{{ . }}</span>
-			{{- end -}}
+		{{- range .dates -}}
+			<span class="date">{{ . }}</span>
 		{{- else -}}
 			<span class="date date-empty">—</span>
 		{{- end -}}

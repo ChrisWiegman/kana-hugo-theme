@@ -1,0 +1,12 @@
+{{- /*
+  Returns a front matter or config value as a list, whether it was written as a
+  list, a single value, or left empty. Empty entries (null or blank) are dropped.
+*/ -}}
+{{- $list := slice -}}
+{{- range cond (reflect.IsSlice .) . (slice .) -}}
+{{- if ne . nil -}}
+{{- $text := strings.TrimSpace (printf "%v" .) -}}
+{{- if $text }}{{ $list = $list | append (cond (eq (printf "%T" .) "string") $text .) }}{{ end -}}
+{{- end -}}
+{{- end -}}
+{{- return $list -}}

@@ -239,6 +239,8 @@ isbn = "9780000000000"
 asin = "B000000000"
 ```
 
+Write dates as `YYYY-MM-DD`. A date that Hugo can't read is skipped with a warning in the build log.
+
 `cover` is stored for use by your own templates; the library page does not display it yet. `reference.isbn` is included in the library's Markdown output and, with `jsonldBooks`, its JSON-LD. New books can be scaffolded with `hugo new books/author-name/book-title.md`, which uses the `books` archetype.
 
 The library page supports filtering by year finished, author, and star rating, plus sorting by title, author, rating, or date. A statistics panel shows books read per year, top authors, and rating distribution.

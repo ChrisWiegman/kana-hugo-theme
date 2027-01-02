@@ -63,8 +63,8 @@
 {{- if eq $type "BlogPosting" -}}
 {{- $page = merge $page (dict "headline" (.Title | plainify) "mainEntityOfPage" .Permalink "wordCount" .WordCount) -}}
 {{- with $person }}{{ $page = merge $page (dict "publisher" (dict "@id" $personID)) }}{{ end -}}
-{{- with .Params.categories }}{{ $page = merge $page (dict "articleSection" (index . 0)) }}{{ end -}}
-{{- with .Params.tags }}{{ $page = merge $page (dict "keywords" (delimit . ", ")) }}{{ end -}}
+{{- with partial "clean-list.html" .Params.categories }}{{ $page = merge $page (dict "articleSection" (index . 0)) }}{{ end -}}
+{{- with partial "clean-list.html" .Params.tags }}{{ $page = merge $page (dict "keywords" (delimit . ", ")) }}{{ end -}}
 {{- with index .Params.images 0 -}}
 {{- $url := . | absURL -}}
 {{- with resources.Get . }}{{ $url = .Permalink }}{{ end -}}

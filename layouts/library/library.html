@@ -23,36 +23,13 @@
 			{{- $rating := int (default 0 $book.Params.rating) -}}
 
 			{{- $finishedUnix := 0 -}}
-			{{- $finishedYear := "" -}}
-			{{- $finishedDisplays := slice -}}
-			{{- $finishedRaw := slice -}}
-
-			{{- with $book.Params.finished -}}
-				{{- if gt (len .) 0 -}}
-					{{- $finishedItems := slice -}}
-					{{- range . -}}
-						{{- $t := time . -}}
-						{{- $finishedItems = $finishedItems | append (dict
-							"unix" $t.Unix
-							"year" ($t.Format "2006")
-							"display" ($t.Format "02 Jan, 2006")
-							)
-						-}}
-						{{- $finishedRaw = $finishedRaw | append . -}}
-					{{- end -}}
-
-					{{- $finishedItems = sort $finishedItems "unix" "desc" -}}
-					{{- $finishedUnix = (index $finishedItems 0).unix -}}
-					{{- $finishedYear = (index $finishedItems 0).year -}}
-
-					{{- range $finishedItems -}}
-						{{- $finishedDisplays = $finishedDisplays | append .display -}}
-					{{- end -}}
-				{{- end -}}
-			{{- end -}}
-
+			{{- $dates := slice -}}
 			{{- $years := slice -}}
-			{{- range $finishedRaw -}}{{- $years = $years | append ((time .).Format "2006") -}}{{- end -}}
+			{{- range $i, $date := partial "books/finished.html" $book -}}
+				{{- if eq $i 0 }}{{ $finishedUnix = .Unix }}{{ end -}}
+				{{- $dates = $dates | append (.Format "02 Jan, 2006") -}}
+				{{- $years = $years | append (.Format "2006") -}}
+			{{- end -}}
 
 			{{- $rows = $rows | append (dict
 				"page" $book
@@ -62,9 +39,7 @@
 				"authorKey" $authorKey
 				"rating" $rating
 				"finishedUnix" $finishedUnix
-				"finishedYear" $finishedYear
-				"finishedDisplays" $finishedDisplays
-				"finishedRaw" $finishedRaw
+				"dates" $dates
 				"years" $years
 				)
 			-}}
@@ -95,7 +70,7 @@
 				"rating" .rating
 				"finished" .finishedUnix
 				"years" .years
-				"dates" .finishedDisplays
+				"dates" .dates
 				"links" $links
 				)
 			-}}
@@ -115,13 +90,9 @@
 			{{/* ---- Summary: books read by year ---- */}}
 			{{- $yearCounts := dict -}}
 			{{- range $rows -}}
-				{{- range $raw := .finishedRaw -}}
-					{{- $t := (time $raw) -}}
-					{{- $y := $t.Format "2006" -}}
-					{{- if ne $y "" -}}
-						{{- $current := (index $yearCounts $y | default 0) -}}
-						{{- $yearCounts = merge $yearCounts (dict $y (add $current 1)) -}}
-					{{- end -}}
+				{{- range .years -}}
+					{{- $current := (index $yearCounts . | default 0) -}}
+					{{- $yearCounts = merge $yearCounts (dict . (add $current 1)) -}}
 				{{- end -}}
 			{{- end -}}
 
@@ -156,7 +127,7 @@
 			{{- range $rows -}}
 				{{- if gt .rating 0 -}}
 					{{- $r := string .rating -}}
-					{{- range .finishedRaw -}}
+					{{- range .years -}}
 						{{- $current := (index $ratingCounts $r | default 0) -}}
 						{{- $ratingCounts = merge $ratingCounts (dict $r (add $current 1)) -}}
 					{{- end -}}

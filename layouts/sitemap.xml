@@ -27,22 +27,11 @@
 {{- if gt (len $postsPages) 0 -}}
     {{- $postsDate = (index ($postsPages.ByDate.Reverse) 0).Date -}}
 {{- end -}}
-{{- if gt (len $booksPages) 0 -}}
-    {{- range $booksPages -}}
-        {{- $finished := .Params.finished -}}
-        {{- if $finished -}}
-            {{- $finishedList := cond (reflect.IsSlice $finished) $finished (slice $finished) -}}
-            {{- range $finishedList -}}
-                {{- $finishedString := printf "%v" . -}}
-                {{- if and (ne $finishedString "") (not (strings.Contains $finishedString "T")) -}}
-                    {{- $finishedString = printf "%sT00:00:00Z" $finishedString -}}
-                {{- end -}}
-                {{- $finishedTime := time.AsTime $finishedString -}}
-                {{- if and (not $finishedTime.IsZero) (or (not $booksFinishedFound) (gt $finishedTime $booksFinishedDate)) -}}
-                    {{- $booksFinishedDate = $finishedTime -}}
-                    {{- $booksFinishedFound = true -}}
-                {{- end -}}
-            {{- end -}}
+{{- range $booksPages -}}
+    {{- range first 1 (partial "books/finished.html" .) -}}
+        {{- if gt . $booksFinishedDate -}}
+            {{- $booksFinishedDate = . -}}
+            {{- $booksFinishedFound = true -}}
         {{- end -}}
     {{- end -}}
 {{- end -}}

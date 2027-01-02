@@ -2,10 +2,7 @@
 title: ""
 description: ""
 draft: true
-images:
-  -
-categories:
-  -
-tags:
-  -
+images: []
+categories: []
+tags: []
 ---
