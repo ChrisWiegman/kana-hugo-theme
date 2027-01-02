@@ -156,6 +156,13 @@ test('descriptions are never empty and agree with Open Graph', () => {
 	expect(read('search/index.html')).not.toMatch(/name="description"|og:description/);
 });
 
+test('sites can still call partials by their old names', () => {
+	const [, text] = read('old-partials/index.html').match(/<p id="llms-description">([^<]*)</);
+
+	expect(text).toMatch(/^The first post\./);
+	expect(text).toBe(meta('posts/one/index.html', 'description'));
+});
+
 test('posts with an image allow large previews, and X tags do not repeat Open Graph', () => {
 	expect(meta('posts/images/index.html', 'robots')).toBe('max-image-preview:large');
 	expect(meta('posts/two/index.html', 'robots')).toBeUndefined();
