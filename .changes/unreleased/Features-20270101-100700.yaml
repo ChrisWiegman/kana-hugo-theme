@@ -1,0 +1,3 @@
+kind: Features
+body: The agents Worker's search matches the words of a query in any order and puts pages with the whole phrase first. It used to find only the exact phrase.
+time: 2027-01-01T10:07:00.000000-06:00

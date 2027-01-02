@@ -65,17 +65,9 @@ function normalize(value) {
 	return String(value ?? '').toLowerCase().replace(/[\u2018\u2019]/g, '\'').replace(/[\u201c\u201d]/g, '"');
 }
 
-function includes(value, needle) {
-	return normalize(value).includes(needle);
-}
-
 // Tags and categories can be numbers (2026), a single value, or missing.
 function list(values) {
 	return [values ?? []].flat().map(String);
-}
-
-function listIncludes(values, needle) {
-	return list(values).some((value) => includes(value, needle));
 }
 
 function parseUrl(value, origin) {
@@ -103,30 +95,57 @@ function describe(page, origin) {
 	};
 }
 
+// Words that say nothing about what a question is asking for.
+const STOP_WORDS = new Set('a about an and are at by can did do does for from how i in is it of on or that the this to was what what\'s when where which who why with you your'.split(' '));
+
+// The words to search for, without the punctuation around them ("C++" and "C#" stay whole).
+function searchWords(needle) {
+	const words = needle.split(/\s+/)
+		.map((word) => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}+#]+$/gu, ''))
+		.filter(Boolean);
+	const useful = words.filter((word) => !STOP_WORDS.has(word));
+
+	return [...new Set(useful.length ? useful : words)];
+}
+
+// How well a page matches: a share for each word found at the start of one of
+// its words, plus a bonus when the whole query appears as written.
+function scorePage(page, needle, words) {
+	const fields = [
+		[0.8, page.title],
+		[0.5, page.contents],
+		[0.3, list(page.tags).join('\n')],
+		[0.3, list(page.categories).join('\n')],
+	];
+	let score = 0;
+
+	for (const [weight, value] of fields) {
+		const text = normalize(value);
+		const spaced = ` ${text.replace(/[^\p{L}\p{N}+#']+/gu, ' ')}`;
+		const found = words.filter((word) => spaced.includes(` ${word}`)).length;
+
+		if (words.length) score += weight * found / words.length;
+
+		if (text.includes(needle)) score += weight;
+	}
+
+	return score;
+}
+
 async function searchSite(env, origin, query, limit) {
-	const needle = normalize(query).trim();
+	// Quotes around a phrase aren't part of it.
+	const needle = normalize(query).replace(/^["\s]+|["\s]+$/g, '').replace(/\s+/g, ' ');
 
 	if (!needle) throw new UserError('Give a word or phrase to search for.');
 
-	const scored = [];
+	const words = searchWords(needle);
 
-	for (const page of await loadIndex(env, origin)) {
-		let score = 0;
-
-		if (includes(page.title, needle)) score += 0.8;
-
-		if (includes(page.contents, needle)) score += 0.5;
-
-		if (listIncludes(page.tags, needle)) score += 0.3;
-
-		if (listIncludes(page.categories, needle)) score += 0.3;
-
-		if (score > 0) scored.push({ page, score });
-	}
-
-	scored.sort((a, b) => b.score - a.score);
-
-	return scored.slice(0, clampLimit(limit)).map(({ page }) => describe(page, origin));
+	return (await loadIndex(env, origin))
+		.map((page) => ({ page, score: scorePage(page, needle, words) }))
+		.filter(({ score }) => score > 0)
+		.sort((a, b) => b.score - a.score)
+		.slice(0, clampLimit(limit))
+		.map(({ page }) => describe(page, origin));
 }
 
 async function recentPosts(env, origin, limit) {

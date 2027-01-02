@@ -308,3 +308,42 @@ test('malformed requests get an error reply, not a server error', async ({ baseU
 	expect(empty.status).toBe(400);
 	expect((await empty.json()).error.code).toBe(-32600);
 });
+
+// A Worker in front of a few made-up pages.
+async function setupPages(pages) {
+	const worker = (await import(pathToFileURL(path.join(__dirname, '..', 'workers', 'agents.mjs')).href)).default;
+	const requested = [];
+	const env = {
+		ASSETS: {
+			fetch: async (request) => {
+				const { pathname } = new URL(request.url);
+
+				requested.push(pathname);
+
+				return pathname === '/index.json' ? new Response(typeof pages === 'string' ? pages : JSON.stringify(pages)) : new Response(`# ${pathname}`);
+			},
+		},
+	};
+	const post = async (endpoint, body) => (await worker.fetch(new Request(`${SITE}${endpoint}`, { method: 'POST', body: JSON.stringify(body) }), env)).json();
+	const tool = (name, args, id = 1) => ({ jsonrpc: '2.0', id, method: 'tools/call', params: { name, arguments: args } });
+	const search = async (query) => (await post('/mcp', tool('search_site', { query }))).result.structuredContent?.results.map((result) => result.title);
+	const say = async (text) => (await post('/a2a', { jsonrpc: '2.0', id: 1, method: 'message/send', params: { message: { parts: [{ kind: 'text', text }] } } })).result.parts[0].text;
+
+	return { post, tool, search, say, requested };
+}
+
+const PAGES = [
+	{ title: 'Themes in general', contents: 'A theme for Hugo and others.', permalink: '/general/', date: '2026-01-03T00:00:00Z', kind: 'post' },
+	{ title: 'Writing Hugo themes', contents: 'How they work.', permalink: '/writing/', date: '2026-01-01T00:00:00Z', tags: ['C++'], kind: 'post' },
+	{ title: 'New York', contents: 'A trip.', permalink: '/new-york/', date: '2026-01-02T00:00:00Z', kind: 'post' },
+];
+
+test('searches match words in any order and rank the whole phrase first', async () => {
+	const { search } = await setupPages(PAGES);
+
+	expect(await search('themes hugo')).toEqual(['Writing Hugo themes', 'Themes in general']);
+	expect(await search('"hugo themes"')).toEqual(['Writing Hugo themes', 'Themes in general']);
+	expect(await search('How do I write about New York?')).toEqual(['New York']);
+	expect(await search('c++')).toEqual(['Writing Hugo themes']);
+	expect(await search('nothing like it')).toEqual([]);
+});

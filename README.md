@@ -424,7 +424,7 @@ The catalog file has no extension, so your host must serve it as `application/li
 
 The MCP tools:
 
-- **`search_site`**: searches the JSON search index.
+- **`search_site`**: searches the JSON search index for the words in the query, with pages that contain the whole phrase first.
 - **`list_recent_posts`**: the newest posts from the search index.
 - **`get_page`**: any page on the site as Markdown (needs the `markdown` page output).
 
