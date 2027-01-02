@@ -1,3 +1,0 @@
-kind: Bug Fixes
-body: Older pages of the notes archive have their own canonical URL and a page number in the title, so search engines can index them.
-time: 2027-01-01T10:08:00.000000-06:00

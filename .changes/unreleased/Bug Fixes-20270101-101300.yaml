@@ -1,3 +1,0 @@
-kind: Bug Fixes
-body: "Posts and notes without a date are listed under \"Undated\" with no date, instead of in the year 1, and new notes and drafts are created with one."
-time: 2027-01-01T10:13:00.000000-06:00

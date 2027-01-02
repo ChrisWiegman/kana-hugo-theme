@@ -1,3 +1,0 @@
-kind: Bug Fixes
-body: Code blocks keep the indentation of their first line, and colors cover line numbers and added and removed lines in diffs.
-time: 2027-01-01T10:21:00.000000-06:00

@@ -1,3 +1,0 @@
-kind: Bug Fixes
-body: "Every page in mainSections is treated as a post everywhere, whatever the section is called and whatever type the post has. Sections other than \"posts\" had no dates, tags or previous and next links on their posts."
-time: 2027-01-01T10:12:00.000000-06:00

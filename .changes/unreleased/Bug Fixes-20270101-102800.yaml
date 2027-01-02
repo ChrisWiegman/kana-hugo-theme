@@ -1,3 +1,0 @@
-kind: Bug Fixes
-body: "The agents Worker reads addresses ending in .html, explains missing or malformed ones, reports a broken search index, answers the rest of a batch when one request fails, and searches for \"New York\" instead of listing new posts."
-time: 2027-01-01T10:28:00.000000-06:00

@@ -1,3 +1,0 @@
-kind: Bug Fixes
-body: Notes with the same file name, or spaces in it, have unique, valid anchors, and the notes feed always links to the archive page a note is on.
-time: 2027-01-01T10:18:00.000000-06:00

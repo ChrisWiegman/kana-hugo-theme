@@ -1,3 +1,0 @@
-kind: Bug Fixes
-body: The home page's meta description, Open Graph tags and JSON-LD use the description in content/_index.md, then the one in your config.
-time: 2027-01-01T10:10:00.000000-06:00

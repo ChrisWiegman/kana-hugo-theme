@@ -1,3 +1,0 @@
-kind: Bug Fixes
-body: The favicon, policies, license and author links, and images from static/, work on sites served from a subdirectory.
-time: 2027-01-01T10:16:00.000000-06:00

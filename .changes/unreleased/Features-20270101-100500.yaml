@@ -1,3 +1,0 @@
-kind: Features
-body: The asset-image shortcode keeps an image's shape when you give only a width, takes named parameters, and explains what is wrong with a bad width or height.
-time: 2027-01-01T10:05:00.000000-06:00
