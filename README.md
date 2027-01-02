@@ -10,7 +10,8 @@ A warm, earthy dark Hugo theme for personal blogs. Features client-side search, 
 
 - [Hugo](https://gohugo.io) extended, v0.173.2 or later
 - [Dart Sass](https://sass-lang.com/dart-sass/), on your `PATH` (the theme compiles its SCSS with it)
-- [Node.js](https://nodejs.org/en) + [npm](https://www.npmjs.com) (for Playwright tests and tooling only)
+- [Go](https://go.dev) and Git, if you install the theme as a Hugo Module
+- [Node.js](https://nodejs.org/en) + [npm](https://www.npmjs.com) and Go (for working on the theme only; see [Local Development](#local-development))
 
 ## Installation
 
@@ -48,7 +49,11 @@ theme = "kana-hugo-theme"
 
 ### Manual Copy
 
-Download or clone the repository and copy it into your site's `themes/kana-hugo-theme` directory.
+Download `kana-hugo-theme.zip` from the [latest release](https://github.com/ChrisWiegman/kana-hugo-theme/releases/latest) and unzip it into your site's `themes` directory. Then set the theme in your `hugo.toml`:
+
+```toml
+theme = "kana-hugo-theme"
+```
 
 ## Configuration
 
@@ -67,28 +72,33 @@ description  = "Your site description"
 home = ["HTML", "RSS"]
 ```
 
-To turn on the AI features, see [AI and Agent Discovery](#ai-and-agent-discovery).
-
-### Recommended Settings
-
-Hugo doesn't read these from a theme, so add them to your site's `hugo.toml`, above the first `[table]`:
-
-```toml
-enableRobotsTXT = true   # publish the theme's robots.txt, which links your sitemap
-```
-
-Publish with `hugo --minify`, or make it the default. It takes about 5 to 15% off the HTML of most pages:
-
-```toml
-[minify]
-minifyOutput = true
-```
-
 Hugo doesn't use a theme's `[outputs]` unless you ask it to, so list each format your site wants. To take the theme's full set instead, which includes the JSON index and every AI format (they publish nothing until `agents = true`), merge it:
 
 ```toml
 [outputs]
 _merge = "shallow"
+```
+
+To turn on the AI features, see [AI and Agent Discovery](#ai-and-agent-discovery).
+
+### Recommended Settings
+
+Hugo doesn't read these from a theme, so add them to your site's `hugo.toml`. The first line goes above the first `[table]`:
+
+```toml
+enableRobotsTXT = true   # publish the theme's robots.txt, which links your sitemap
+
+[minify]
+minifyOutput = true      # same as hugo --minify: about 5 to 15% off the HTML of most pages
+
+[markup.highlight]
+noClasses = false        # use the theme's Gruvbox colors for code
+
+[markup.goldmark.parser]
+wrapStandAloneImageWithinParagraph = false   # captions for images on their own line
+
+[markup.goldmark.renderer]
+unsafe = true            # allow HTML in Markdown, which the home page intro needs
 ```
 
 ### Theme Parameters
@@ -118,6 +128,9 @@ _merge = "shallow"
 | `robots` | object | AI crawler rules for `robots.txt`; see [AI and Agent Discovery](#ai-and-agent-discovery) |
 | `websubHub` | string | WebSub hub advertised in RSS feeds (default `"https://pubsubhubbub.appspot.com/"`; set to `""` to omit it) |
 | `license` | object | `name`, `title`, and `link` shown in the footer (see below) |
+| `social.twitter` | string | X account for the `twitter:site` meta tag, used with `TwitterCards` |
+| `webmcp` | bool | Set to `false` to leave the WebMCP attributes off the search form; see [WebMCP search form](#webmcp-search-form) |
+| `agentSkills`, `ard`, `mcp`, `a2a`, `agentSearch`, `poppy` | object | Options for each agent feature; see [AI and Agent Discovery](#ai-and-agent-discovery) |
 
 ### Image Quality
 
@@ -168,7 +181,35 @@ url    = "/index.xml"
 weight = 10
 ```
 
+### Favicon
+
+Every page links to `/favicon.ico`, so add one to your site's `static/` folder.
+
+### Custom Styles
+
+Add `assets/scss/site.scss` to your site and the theme compiles it and loads it on every page, after its own stylesheets.
+
 ## Content Types
+
+### Home Page
+
+The home page shows the content of `content/_index.md`, then your 10 most recent posts. To get the theme's layout, with text beside an image, write the intro in HTML (this needs `unsafe = true`, from [Recommended Settings](#recommended-settings)):
+
+```html
+---
+description: "Used for the home page's description in search results"
+---
+<div class="container">
+    <div class="content">
+        <div class="intro">
+            <h1>Hello</h1>
+            <p>A few words about you.</p>
+        </div>{{< asset-image "images/me.jpg" "225" "225" "A photo of me" >}}
+    </div>
+</div>
+```
+
+Without a `description` there, the home page uses `params.description`.
 
 ### Posts
 
@@ -192,6 +233,10 @@ tags       = ["tag-one", "tag-two"]
 
 The first entry in `images` is the featured image. It's looked up in the post's page bundle first, then in `assets/`.
 
+### Drafts
+
+Keep unfinished posts in an optional `content/drafts/` section. While you run `hugo server`, they're listed at the top of the home page, marked `[DRAFT]`. Posts made with `hugo new drafts/my-idea.md` start with `draft: true`, which keeps them unpublished. Leave it in until you move the file to `content/posts/`: without it, Hugo publishes the page and lists it in your sitemap.
+
 ### Blog Page
 
 The blog page lists every post by year, with links to your categories. Add a `content/blog.md` page to activate it:
@@ -212,19 +257,12 @@ Short-form content with its own paginated archive and RSS feed at `/notes/index.
 
 Notes are optional. If your site has no `content/notes/` folder, the theme leaves out everything related to notes: the feed `<link>` in the page head, the sitemap and `llms.txt` entries, and any menu entry with `pageRef = "/notes"`. The notes stylesheet loads only on the notes archive, so no other page downloads it.
 
-#### Note permalinks (optional)
+Front matter:
 
-By default notes only exist on the archive pages, and the feed links to each note's anchor there. To give each note a stable URL of its own, let Hugo render note pages from your `content/notes/_index.md` cascade:
-
-```yaml
-cascade:
-  build:
-    render: always   # was: false
-    list: true
-  outputs:
-    - HTML           # skip the Markdown output for individual notes
-  sitemap:
-    disable: true
+```toml
+title = "Note title"
+date  = 2025-06-27T00:00:00+00:00
+draft = false
 ```
 
 Each note's anchor on the archive is its file name (spaces become hyphens). If two notes share a file name, the oldest keeps it and the others get their folder in front, such as `#2025-my-note`.
@@ -236,15 +274,25 @@ All notes on an archive page share one HTML page, so headings with the same text
 enableAutoIDPrefix = true
 ```
 
-When note pages exist, the theme links each note's title in the archive to its page and points the feed's `<link>` at it. Feed GUIDs don't change, so readers won't see notes again as new items. Individual note pages are marked `noindex, follow` and are never listed in the sitemap or the search index, so notes stay out of search results as individual pages while gaining permanent, citable URLs.
+#### Note pages
 
-Front matter:
+Hugo gives each note a page of its own, with a permanent URL. The archive links each note's title to its page, and so does the feed. These pages are marked `noindex, follow` and are never listed in the sitemap or the search index.
 
-```toml
-title = "Note title"
-date  = 2025-06-27T00:00:00+00:00
-draft = false
+To keep notes on the archive pages only, turn their pages off in `content/notes/_index.md`. The feed then links to each note's anchor on the archive:
+
+```yaml
+---
+title: "Notes"
+build:
+  render: always     # keep the archive itself
+cascade:
+  build:
+    render: never    # no page for each note
+    list: always
+---
 ```
+
+You can switch either way later: feed GUIDs don't change, so readers won't see old notes again as new items.
 
 ### Books (Library)
 
@@ -281,7 +329,7 @@ asin = "B000000000"
 
 Write dates as `YYYY-MM-DD`. A date or rating that Hugo can't read is skipped with a warning in the build log.
 
-`cover` is stored for use by your own templates; the library page does not display it yet. `reference.isbn` is included in the library's Markdown output and, with `jsonldBooks`, its JSON-LD. New books can be scaffolded with `hugo new books/author-name/book-title.md`, which uses the `books` archetype.
+`cover` and `reference.asin` are stored for use by your own templates; the theme doesn't use them. `reference.isbn` is included in the library's Markdown output and, with `jsonldBooks`, its JSON-LD. New books can be scaffolded with `hugo new books/author-name/book-title.md`, which uses the `books` archetype.
 
 The library page supports filtering by year finished, author, and star rating, plus sorting by title, author, rating, or date. A statistics panel counts the books read each year, by each of the top authors, and with each rating. A book read twice in a year counts once.
 
@@ -428,6 +476,8 @@ The MCP tools:
 - **`list_recent_posts`**: the newest posts from the search index.
 - **`get_page`**: any page on the site as Markdown (needs the `markdown` page output).
 
+If you installed the theme as a Hugo Module, there's no `themes/` folder, so copy `workers/agents.mjs` into your site and use that path for `main`.
+
 Point your Worker at it and send only those paths to it, so every other request is still served as a static file without running the Worker:
 
 ```jsonc
@@ -534,9 +584,9 @@ ai-train = false   # training or fine-tuning models
 
 ### Structured data
 
-With `jsonld = true`, every page gets one schema.org `@graph` linking:
+With `jsonld = true`, every page except the 404 gets one schema.org `@graph` linking:
 
-- a `Person` for `author` (with `authorURL` and `identities` as `sameAs`)
+- a `Person` for `author` (with `authorURL` and, on the home page, `identities` as `sameAs`)
 - the `WebSite`, with a `SearchAction` when a search page exists
 - the current page as a `BlogPosting`, `CollectionPage`, `SearchResultsPage`, or `WebPage`, with publish and modified dates, author, image, keywords, and its Markdown version (with `agents = true`)
 - a `BreadcrumbList`
@@ -572,7 +622,7 @@ Markdown images are resolved from the page bundle first, then from `assets/`, an
 
 - Responsive AVIF and WebP `srcset`s (in a `<picture>`) based on `params.imageSizes` and `params.imageFormats` (sizes wider than the original image are skipped, so images are never upscaled)
 - Lazy loading (`loading="lazy"`)
-- `<figure>`/`<figcaption>` for block images with a title
+- `<figure>`/`<figcaption>` for images on their own line with a title, such as `![Alt text](photo.jpg "Caption")`. This needs `wrapStandAloneImageWithinParagraph = false` (see [Recommended Settings](#recommended-settings))
 
 Images the theme cannot process (remote URLs, `data:` images, files in `static/`, SVGs) are rendered as a plain `<img>` instead of failing the build. An SVG also works as a post's featured image.
 
@@ -609,6 +659,7 @@ noClasses = false
 
 - **Dark theme** — warm Gruvbox-inspired palette
 - **Client-side search** — no server needed; Hugo's built-in search over titles, tags, categories, and full text
+- **Blog archive** — every post by year, with links to your categories
 - **Reading library** — filterable, sortable book list with statistics
 - **Notes** — short-form content with its own RSS feed
 - **Responsive images** — automatic AVIF and WebP conversion, srcset generation, lazy loading
@@ -617,10 +668,12 @@ noClasses = false
 - **AI ready (opt-in)** — with `agents = true`: llms.txt, llms-full.txt, Markdown versions of pages, an Agent Skills index, ARD and API catalog manifests, WebMCP form markup, and an optional Cloudflare Worker with MCP, A2A, and Search for Agents endpoints
 - **AI controls** — robots.txt content signals and per-crawler blocking, whether or not the AI features are on
 - **IndieWeb identity** — `rel="me"` links for profile verification
-- **RSS** — site-wide feed plus a per-section feed for notes
-- **Sitemap** and **robots.txt** included
+- **RSS** — full-text feeds for the site, notes, and each section, category, and tag
+- **Sitemap** included, and **robots.txt** with `enableRobotsTXT = true`
 
 ## Local Development
+
+`make install` installs the npm packages, including Dart Sass, and the template formatter. It needs Node.js, npm, and Go. `make dev` uses the Dart Sass it installs, so run it once first; the other targets run it for you.
 
 ### Running the Development Site
 
@@ -636,7 +689,7 @@ The site will be available at `http://localhost:1313`.
 make test
 ```
 
-Runs Playwright browser tests (Chromium) against the dev site on port 1314, and builds the small site in `e2e/fixture` to check cases the dev site doesn't cover. Requires `hugo` on your `PATH`.
+Runs Playwright browser tests (Chromium) against the dev site, and builds the small site in `e2e/fixture` to check cases the dev site doesn't cover. Requires `hugo` on your `PATH`.
 
 `npm run e2e:minify` runs the same tests with the dev site minified, as `hugo --minify` publishes it. CI runs both.
 
@@ -647,6 +700,14 @@ make lint
 ```
 
 Runs ESLint over the theme scripts, Playwright tests, and tooling scripts.
+
+### Changelog
+
+```sh
+make change
+```
+
+Adds a changelog entry for your change to `.changes/unreleased/` with [Changie](https://changie.dev). `make changelog 1.2.3` gathers the entries into a new version, and `make release 1.2.3` builds the theme zip. `make release` runs `make clean` first, which deletes `node_modules`, `bin`, and `.claude`.
 
 ### Updating Screenshots
 
@@ -659,6 +720,8 @@ Regenerates `images/screenshot.png` (1500×1000) and `images/tn.png` (900×600) 
 ## Project Structure
 
 ```
+├── .changes/               # changelog entries (Changie)
+├── archetypes/             # templates for hugo new
 ├── assets/
 │   ├── agent-skills/
 │   │   └── SKILL.md        # agent skill template for the Agent Skills index
@@ -693,8 +756,10 @@ Regenerates `images/screenshot.png` (1500×1000) and `images/tn.png` (900×600) 
 │   ├── home.markdown.md    # Markdown version of the homepage
 │   ├── home.llmsfull.txt   # llms-full.txt
 │   ├── index.json          # JSON index of posts and pages, for agents
+│   ├── robots.txt
 │   ├── rss.xml
 │   ├── search.html
+│   ├── search.markdown.md
 │   ├── single.html
 │   ├── single.markdown.md  # Markdown version of each page
 │   ├── sitemap.xml
