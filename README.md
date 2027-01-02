@@ -574,7 +574,7 @@ package main
 | `details` | `false` | Make the block collapsible |
 | `summary` | `"Details"` | Label for a collapsible block |
 | `open` | `false` | Start a collapsible block expanded |
-| `trim` | `true` | Remove blank lines from the start and end of the code |
+| `trim` | `true` | Remove blank lines from the start and end of the code. The first line keeps its indentation |
 
 The Gruvbox colors are CSS classes, and Hugo uses inline styles by default. Turn on classes in your site's config, since Hugo doesn't read `[markup]` settings from a theme:
 

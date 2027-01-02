@@ -11,7 +11,8 @@
 {{- with .Attributes.open -}}{{- if in (slice true "true" 1) . -}}{{- $open = "open" -}}{{- end -}}{{- end -}}
 {{- if isset .Attributes "trim" -}}{{- $trim = in (slice true "true" 1) .Attributes.trim -}}{{- end -}}
 {{- $content := .Inner -}}
-{{- if $trim -}}{{- $content = strings.TrimSpace .Inner -}}{{- end -}}
+{{- /* Blank lines at the start go, but not the first line's indentation. */ -}}
+{{- if $trim -}}{{- $content = replaceRE `^(?:[ \t]*\r?\n)+` "" (strings.TrimRight " \t\r\n" .Inner) -}}{{- end -}}
 {{- if $details }}<details{{ with $open }} open{{ end }}><summary>{{ $summary }}</summary>{{ end -}}
 {{- with $file }}<div class="code-file">{{ . }}</div>{{ end -}}
 {{- transform.Highlight $content $lang .Options -}}

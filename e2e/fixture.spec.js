@@ -226,13 +226,14 @@ test('configured paths keep the subdirectory', () => {
 	expect(html).toContain('href="https://example.com/sub/favicon.ico"');
 });
 
-test('feeds survive "]]>" in a post or note', async ({ page }) => {
+test('feeds survive "]]>" in a post or note, and code keeps its first line\'s indent', async ({ page }) => {
 	for (const file of ['index.xml', 'notes/index.xml']) {
 		const error = await page.evaluate((xml) => new DOMParser().parseFromString(xml, 'text/xml').querySelector('parsererror')?.textContent, read(file));
 
 		expect(error, file).toBeUndefined();
 	}
 
+	expect(read('posts/shapes/index.html')).toMatch(/<span class="cl"><span class="w"> {4}<\/span><span class="nt">indented/);
 	expect(read('posts/shapes/index.md')).toContain('[ref]: https://example.com/sub/file.txt');
 });
 
