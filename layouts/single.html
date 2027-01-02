@@ -23,9 +23,8 @@
         </div>
 
         <div class="content e-content" itemprop="articleBody">
-            {{- with $featured_image := index .Params.images 0 -}}
-            {{- $image := resources.Get $featured_image -}}
-            {{- with $image -}}
+            {{- with partial "featured-image.html" . -}}
+            {{- $image := . -}}
             {{- /* SVGs and other formats Hugo can't resize are used as they are. */ -}}
             {{- $canResize := reflect.IsImageResourceProcessable $image -}}
             {{- $webpSrcSet := "" -}}
@@ -35,7 +34,6 @@
             <figure>
                 {{ with $sources }}<picture>{{ . | safeHTML }}{{ end }}<img{{ if $canResize }} width="{{ $image.Width }}" height="{{ $image.Height }}"{{ end }} src="{{ $image.RelPermalink }}" alt="{{ $.Title }}" decoding="async" fetchpriority="high"{{ if $webpSrcSet }} srcset="{{ $webpSrcSet }}" sizes="{{ site.Params.imageSizeString }}"{{ end }} />{{ with $sources }}</picture>{{ end }}
             </figure>
-            {{- end -}}
             {{- end -}}
             {{ .Content}}
         </div>

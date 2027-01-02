@@ -5,14 +5,23 @@
   Processed images get a <picture> with a <source> per preferred format in
   site.Params.imageFormats.
 */ -}}
-{{- $u := urls.Parse .Destination -}}
-{{- $image := "" -}}
-{{- if not $u.IsAbs -}}
-{{- $path := strings.TrimPrefix "./" $u.Path -}}
-{{- $image = or (.Page.Resources.Get $path) (resources.Get $path) -}}
-{{- end -}}
 {{- $src := .Destination -}}
-{{- if and (not $u.IsAbs) (strings.HasPrefix $src "/") }}{{ $src = partial "site-path.html" $src | relURL }}{{ end -}}
+{{- $image := "" -}}
+{{- /* A destination that isn't a valid URL, such as "50% off.jpg", gets a plain <img>. */ -}}
+{{- with (try (urls.Parse $src)).Value -}}
+{{- if not .IsAbs -}}
+{{- $path := strings.TrimPrefix "./" .Path -}}
+{{- $image = or ($.Page.Resources.Get $path) (resources.Get $path) -}}
+{{- /* Hugo can't publish a file with a stray % in its name. */ -}}
+{{- if and $image (try $image.RelPermalink).Err }}{{ $image = "" }}{{ end -}}
+{{- if strings.HasPrefix $src "/" }}{{ $src = partial "site-path.html" $src | relURL }}{{ end -}}
+{{- else if strings.HasPrefix $src "data:image/" -}}
+{{- $src = safeURL $src -}}
+{{- end -}}
+{{- else -}}
+{{- /* Keeps the part before the colon in "1:2.jpg" from being read as a scheme. */ -}}
+{{- if not (findRE `^(?:/|[A-Za-z]+://)` $src) }}{{ $src = printf "./%s" $src }}{{ end -}}
+{{- end -}}
 {{- $width := "" -}}
 {{- $height := "" -}}
 {{- $srcSet := "" -}}

@@ -1,0 +1,3 @@
+kind: Bug Fixes
+body: "Images with a percent sign or colon in the name no longer stop the build, data: images load, and a post's featured image can be in its page bundle."
+time: 2027-01-01T10:22:00.000000-06:00

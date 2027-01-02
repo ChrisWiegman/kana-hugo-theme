@@ -1,0 +1,6 @@
+{{- /* Returns the image resource for a page's first entry in "images", from the page bundle or assets/, or false. */ -}}
+{{- $image := false -}}
+{{- with index (partial "clean-list.html" .Params.images) 0 -}}
+{{- with or ($.Resources.Get .) (resources.Get .) }}{{ $image = . }}{{ end -}}
+{{- end -}}
+{{- return $image -}}

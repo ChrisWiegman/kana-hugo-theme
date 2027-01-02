@@ -42,7 +42,7 @@ test('taxonomy and section feeds list only their own posts', () => {
 	const titles = (file) => [...read(file).matchAll(/<item>\s*<title>([^<]*)</g)].map((match) => match[1]);
 	const channel = (file) => read(file).split('<item>')[0];
 
-	const posts = ['Two', 'One', 'Images', 'Code', 'Quotes', 'Shapes', 'Undated and Pneumonoultramicroscopicsilicovolcanoconiosis'];
+	const posts = ['Two', 'One', 'Images', 'Code', 'Quotes', 'Shapes', 'Bundle', 'Undated and Pneumonoultramicroscopicsilicovolcanoconiosis'];
 
 	expect(titles('index.xml')).toEqual(posts);
 	expect(titles('posts/index.xml')).toEqual(posts);
@@ -224,6 +224,16 @@ test('configured paths keep the subdirectory', () => {
 	expect(html).toContain('href="https://example.com/sub/policies"');
 	expect(html).toContain('href="https://example.com/sub/license/"');
 	expect(html).toContain('href="https://example.com/sub/favicon.ico"');
+});
+
+test('images load from the page bundle, and odd destinations do not break the build', () => {
+	const html = read('posts/bundle/index.html');
+
+	expect(html).toContain('<img src="/sub/posts/bundle/cover.svg" alt="Bundle"');
+	expect(html).toContain('<img src="./50%25%20off.svg" alt="Odd name"');
+	expect(html).toContain('<img src="./1:2.jpg" alt="Colon"');
+	expect(html).toContain('<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Inline"');
+	expect(html).toContain('<img src="/sub/static.png" alt="Static"');
 });
 
 test('feeds survive "]]>" in a post or note, and code keeps its first line\'s indent', async ({ page }) => {

@@ -64,10 +64,10 @@
 {{- with $person }}{{ $page = merge $page (dict "publisher" (dict "@id" $personID)) }}{{ end -}}
 {{- with partial "clean-list.html" .Params.categories }}{{ $page = merge $page (dict "articleSection" (index . 0)) }}{{ end -}}
 {{- with partial "clean-list.html" .Params.tags }}{{ $page = merge $page (dict "keywords" (delimit . ", ")) }}{{ end -}}
-{{- with index .Params.images 0 -}}
-{{- $url := . | absURL -}}
-{{- with resources.Get . }}{{ $url = .Permalink }}{{ end -}}
-{{- $page = merge $page (dict "image" $url) -}}
+{{- with partial "featured-image.html" . -}}
+{{- $page = merge $page (dict "image" .Permalink) -}}
+{{- else with index (partial "clean-list.html" .Params.images) 0 -}}
+{{- $page = merge $page (dict "image" (partial "site-path.html" . | absURL)) -}}
 {{- end -}}
 {{- end -}}
 

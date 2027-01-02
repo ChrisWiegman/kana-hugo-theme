@@ -175,6 +175,8 @@ categories = ["Category"]
 tags       = ["tag-one", "tag-two"]
 ```
 
+The first entry in `images` is the featured image. It's looked up in the post's page bundle first, then in `assets/`.
+
 ### Blog Page
 
 The blog page lists every post by year, with links to your categories. Add a `content/blog.md` page to activate it:
@@ -552,7 +554,7 @@ Markdown images are resolved from the page bundle first, then from `assets/`, an
 - Lazy loading (`loading="lazy"`)
 - `<figure>`/`<figcaption>` for block images with a title
 
-Images the theme cannot process (remote URLs, files in `static/`, SVGs) are rendered as a plain `<img>` instead of failing the build. An SVG also works as a post's featured image.
+Images the theme cannot process (remote URLs, `data:` images, files in `static/`, SVGs) are rendered as a plain `<img>` instead of failing the build. An SVG also works as a post's featured image.
 
 ### Tables
 
