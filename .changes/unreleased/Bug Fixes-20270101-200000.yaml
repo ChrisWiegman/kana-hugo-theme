@@ -1,3 +1,0 @@
-kind: Bug Fixes
-body: Sites whose own templates call the `llms/description.html` partial build again. 4.2.0 renamed it to `description.html`, and the old name now works too.
-time: 2027-01-01T20:00:00.000000-06:00
