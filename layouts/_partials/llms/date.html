@@ -1,0 +1,2 @@
+{{- /* Returns a page's date in parentheses for a Markdown list, or nothing if it has none. */ -}}
+{{- return (cond .Date.IsZero "" (printf " (%s)" (.Date.Format "2006-01-02"))) -}}

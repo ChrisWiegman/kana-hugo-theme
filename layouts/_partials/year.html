@@ -1,0 +1,2 @@
+{{- /* Returns the heading for a group from GroupByDate "2006". Pages with no date are grouped under year 1. */ -}}
+{{- return (cond (eq . "0001") "Undated" .) -}}

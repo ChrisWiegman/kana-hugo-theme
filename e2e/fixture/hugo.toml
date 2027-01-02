@@ -6,6 +6,9 @@ baseURL = "https://example.com/sub/"
 theme = "kana-hugo-theme"
 themesDir = "../../.."
 
+[pagination]
+pagerSize = 2
+
 [params]
 author = "Pat & Co"
 description = "A fixture site."
@@ -14,7 +17,7 @@ headerIcon = "icon.svg"
 agents = true
 
 [outputs]
-home = ["html", "rss", "json"]
+home = ["html", "rss", "json", "llms"]
 page = ["html", "markdown"]
 
 [markup.highlight]

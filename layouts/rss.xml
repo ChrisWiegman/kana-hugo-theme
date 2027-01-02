@@ -30,9 +30,7 @@
         <description>{{.Site.Params.Description }}</description>
 
         {{- $last := now -}}
-        {{- if gt (len $pages) 0 -}}
-        {{- $last = (index $pages 0).Date -}}
-        {{- end -}}
+        {{- range first 1 $pages }}{{ if not .Date.IsZero }}{{ $last = .Date }}{{ end }}{{ end -}}
         <lastBuildDate>{{ $last.Format "Mon, 02 Jan 2006 15:04:05 -0700" }}</lastBuildDate>
 
         <sy:updatePeriod>hourly</sy:updatePeriod>
@@ -61,7 +59,9 @@
             {{- range partial "clean-list.html" .Params.tags }}
                 <category>{{ . }}</category>
             {{- end -}}
+            {{- if not .Date.IsZero }}
             <pubDate>{{ .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</pubDate>
+            {{- end -}}
             {{- with .Description -}}
                 <description>{{ . | plainify | htmlUnescape | strings.TrimSpace | htmlEscape }}</description>
             {{- else -}}

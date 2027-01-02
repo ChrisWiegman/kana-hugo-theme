@@ -1,5 +1,7 @@
 {{- $index := slice -}}
 {{- range .Pages -}}
-    {{- $index = $index | append (dict "title" .Title "tags" (partial "clean-list.html" .Params.tags) "categories" (partial "clean-list.html" .Params.categories) "contents" (.Plain | htmlUnescape) "permalink" .RelPermalink "date" .Date) -}}
+    {{- $entry := dict "title" .Title "tags" (partial "clean-list.html" .Params.tags) "categories" (partial "clean-list.html" .Params.categories) "contents" (.Plain | htmlUnescape) "permalink" .RelPermalink -}}
+    {{- if not .Date.IsZero }}{{ $entry = merge $entry (dict "date" .Date) }}{{ end -}}
+    {{- $index = $index | append $entry -}}
 {{- end -}}
 {{- $index | jsonify -}}

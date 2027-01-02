@@ -9,7 +9,7 @@
 ## Recent posts
 
 {{ range first 10 . -}}
-- [{{ .Title }}]({{ partial "llms/url.html" . }}) ({{ .Date.Format "2006-01-02" }}){{ with partial "llms/description.html" . }}: {{ . }}{{ end }}
+- [{{ .Title }}]({{ partial "llms/url.html" . }}){{ partial "llms/date.html" . }}{{ with partial "llms/description.html" . }}: {{ . }}{{ end }}
 {{ end -}}
 {{- end }}
 {{- with site.GetPage "/blog" }}

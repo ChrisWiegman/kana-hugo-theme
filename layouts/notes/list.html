@@ -10,11 +10,11 @@
         <div class="content">
             {{- range $paginator.Pages.GroupByDate "2006" }}
             <div class="posts-group">
-                <h2 class="main-header">{{ .Key }}</h2>
+                <h2 class="main-header">{{ partial "year.html" .Key }}</h2>
                 <ul class="notes">
                     {{ range $index, $post := .Pages }}
                     <li><article class="note"{{ with $post.File }} id="{{ .ContentBaseName }}"{{ end }}>
-                        <h3 class="note-title">{{ with $post.RelPermalink }}<a class="u-url" href="{{ . }}">{{ $post.Title }}</a>{{ else }}{{ $post.Title }}{{ end }}</h3> <span class="note-day">{{ dateFormat "Jan 2" .Date }}</span>
+                        <h3 class="note-title">{{ with $post.RelPermalink }}<a class="u-url" href="{{ . }}">{{ $post.Title }}</a>{{ else }}{{ $post.Title }}{{ end }}</h3>{{ if not .Date.IsZero }} <span class="note-day">{{ dateFormat "Jan 2" .Date }}</span>{{ end }}
                         {{ .Content }}
                     </article></li>
                     {{- end }}

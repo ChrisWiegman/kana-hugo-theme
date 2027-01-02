@@ -40,7 +40,7 @@ test('taxonomy and section feeds list only their own posts', () => {
 	const titles = (file) => [...read(file).matchAll(/<item>\s*<title>([^<]*)</g)].map((match) => match[1]);
 	const channel = (file) => read(file).split('<item>')[0];
 
-	const posts = ['Two', 'One', 'Images', 'Code', 'Quotes', 'Shapes'];
+	const posts = ['Two', 'One', 'Images', 'Code', 'Quotes', 'Shapes', 'Undated and Pneumonoultramicroscopicsilicovolcanoconiosis'];
 
 	expect(titles('index.xml')).toEqual(posts);
 	expect(titles('posts/index.xml')).toEqual(posts);
@@ -129,4 +129,15 @@ test('front matter in unusual shapes neither breaks the build nor gets lost', ()
 	expect(book('Over')).toMatchObject({ dates: ['05 May, 2023'] });
 	expect(book('Greek').dates).toEqual([]);
 	expect(book('Bad date')).toMatchObject({ rating: 4, dates: [] });
+});
+
+test('undated posts and notes are labelled, not dated to year 1', () => {
+	expect(read('blog/index.html')).toContain('<h2 class="main-header">Undated</h2>');
+	expect(read('blog/index.html')).toMatch(/Undated and [^<]*<\/h3> <span class="post-day">—</);
+	expect(read('notes/page/2/index.html')).toContain('<h2 class="main-header">Undated</h2>');
+	expect(read('index.xml').split('<title>Undated')[1]).not.toContain('<pubDate>');
+
+	for (const file of ['blog/index.html', 'blog/index.md', 'notes/page/2/index.html', 'index.xml', 'notes/index.xml', 'llms.txt', 'index.json']) {
+		expect(read(file), file).not.toMatch(/0001/);
+	}
 });

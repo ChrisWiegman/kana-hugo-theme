@@ -6,10 +6,10 @@
 {{ . }}
 {{ end }}
 {{- range $posts.GroupByDate "2006" }}
-## {{ .Key }}
+## {{ partial "year.html" .Key }}
 
 {{ range .Pages -}}
-- [{{ .Title }}]({{ partial "llms/url.html" . }}) ({{ .Date.Format "2006-01-02" }})
+- [{{ .Title }}]({{ partial "llms/url.html" . }}){{ partial "llms/date.html" . }}
 {{ end -}}
 {{ end -}}
 {{ end }}

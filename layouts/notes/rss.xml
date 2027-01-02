@@ -26,9 +26,7 @@
         <description>{{ .Description }}</description>
 
         {{- $last := now -}}
-        {{- if gt (len $pages) 0 -}}
-        {{- $last = (index $pages 0).Date -}}
-        {{- end -}}
+        {{- range first 1 $pages }}{{ if not .Date.IsZero }}{{ $last = .Date }}{{ end }}{{ end -}}
         <lastBuildDate>{{ $last.Format "Mon, 02 Jan 2006 15:04:05 -0700" }}</lastBuildDate>
 
         <sy:updatePeriod>hourly</sy:updatePeriod>
@@ -51,7 +49,9 @@
             {{- with site.Params.author }}
             <dc:creator>{{ . }}</dc:creator>
             {{- end }}
-            <pubDate>{{ $page.Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</pubDate>
+            {{- if not .Date.IsZero }}
+            <pubDate>{{ .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</pubDate>
+            {{- end }}
             {{- with $page.Summary -}}
                 <description>{{ . | plainify | htmlUnescape | strings.TrimSpace | htmlEscape }}</description>
             {{- else -}}

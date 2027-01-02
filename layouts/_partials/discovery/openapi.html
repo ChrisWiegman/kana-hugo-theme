@@ -49,7 +49,7 @@
 
 {{- $info := dict
   "title" (printf "%s content API" site.Title)
-  "version" (site.Lastmod.Format "2006-01-02")
+  "version" (cond site.Lastmod.IsZero "1.0.0" (site.Lastmod.Format "2006-01-02"))
   "description" (printf "Read-only access to the content of %s. Every endpoint is a static file: no authentication, no rate-limit headers, and no writes." site.Title)
 -}}
 {{- with site.Params.license }}{{ with .link }}{{ $info = merge $info (dict "license" (dict "name" ($.Site.Params.license.name | default "License") "url" .)) }}{{ end }}{{ end -}}
