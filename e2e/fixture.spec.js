@@ -118,6 +118,7 @@ test('Hugo\'s search index covers posts but not notes or the search page', () =>
 });
 
 const meta = (file, name) => (read(file).match(new RegExp(`<meta (?:name|property)="${name}" content="([^"]*)"`)) || [])[1];
+const canonical = (file) => (read(file).match(/<link rel="canonical" href="([^"]*)"/) || [])[1];
 
 test('every page links the main feed, the notes feed, and then its own, each once', () => {
 	const feeds = (file) => [...read(file).matchAll(/type="application\/rss\+xml" href="https:\/\/example\.com\/sub\/([^"]*)" title="([^"]*)"/g)].map((match) => [match[1], match[2]]);
@@ -128,6 +129,15 @@ test('every page links the main feed, the notes feed, and then its own, each onc
 	expect(feeds('posts/one/index.html')).toEqual(shared);
 	expect(feeds('notes/index.html')).toEqual(shared);
 	expect(feeds('categories/other/index.html')).toEqual([...shared, ['categories/other/index.xml', `${site} - Other`]]);
+});
+
+test('each page of the notes archive has its own URL and title', () => {
+	expect(canonical('notes/index.html')).toBe('https://example.com/sub/notes/');
+	expect(read('notes/index.html')).toContain('<title>Notes - Tom');
+
+	expect(canonical('notes/page/2/index.html')).toBe('https://example.com/sub/notes/page/2/');
+	expect(meta('notes/page/2/index.html', 'og:url')).toBe('https://example.com/sub/notes/page/2/');
+	expect(read('notes/page/2/index.html')).toContain('<title>Notes - Page 2 - Tom');
 });
 
 test('the search and 404 pages stay out of search engines', () => {

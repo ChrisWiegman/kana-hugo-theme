@@ -1,13 +1,14 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#1a1816" />
-{{- $siteTitle := .Site.Title -}}
+{{- $siteTitle := site.Title -}}
+{{- $pager := partial "pager.html" . -}}
 {{- $description := partial "description.html" . -}}
 {{- $is404 := eq .Kind "404" -}}
 {{- if .IsHome -}}
 <title>{{ $siteTitle }}{{ if isset .Site.Params "subtitle" }} - {{ .Site.Params.Subtitle }}{{- end -}}</title>
 {{- else -}}
-<title>{{ .Title }} - {{ $siteTitle }}</title>
+<title>{{ .Title }}{{ if gt $pager.number 1 }} - Page {{ $pager.number }}{{ end }} - {{ $siteTitle }}</title>
 {{- end -}}
 {{- with $description }}
 <meta name="description" content="{{ . }}" />
@@ -26,7 +27,7 @@
 {{- end -}}
 {{- end -}}
 {{- if not $is404 }}
-<link rel="canonical" href="{{ .Permalink }}" />
+<link rel="canonical" href="{{ $pager.url }}" />
 {{- end }}
 {{- with and (partial "agents/enabled.html" .) (.OutputFormats.Get "markdown") }}
 <link rel="alternate" type="text/markdown" href="{{ .Permalink }}" title="{{ $.Title | default site.Title }} (Markdown)" />
@@ -111,11 +112,12 @@
 {{- end -}}
 {{- if not $is404 -}}
 {{- if site.Params.OpenGraph }}
+<meta property="og:url" content="{{ $pager.url }}" />
 {{- with $description }}
 <meta property="og:description" content="{{ . }}" />
 {{- end }}
-{{- /* Hugo's template has its own idea of the description, so it's replaced. */}}
-{{ partial "opengraph.html" . | replaceRE `<meta property="og:description"[^>]*>\s*` "" | safeHTML }}
+{{- /* Hugo's template has its own idea of the URL and description, so those two are replaced. */}}
+{{ partial "opengraph.html" . | replaceRE `<meta property="og:(?:url|description)"[^>]*>\s*` "" | safeHTML }}
 {{- end -}}
 {{- if .Site.Params.TwitterCards -}}
 {{- partial "twitter_cards.html" . -}}

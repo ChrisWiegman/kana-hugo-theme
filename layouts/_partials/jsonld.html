@@ -9,6 +9,7 @@
 {{- $sections := partial "main-sections.html" . -}}
 {{- $home := site.Home.Permalink -}}
 {{- $lang := site.Language.Locale | default "en" -}}
+{{- $url := (partial "pager.html" .).url -}}
 {{- $description := partial "description.html" . -}}
 {{- $websiteID := printf "%s#website" $home -}}
 {{- $personID := printf "%s#author" $home -}}
@@ -46,12 +47,12 @@
 {{- if eq .Layout "search" }}{{ $type = "SearchResultsPage" }}{{ end -}}
 {{- $page := dict
   "@type" $type
-  "@id" (printf "%s#webpage" .Permalink)
-  "url" .Permalink
+  "@id" (printf "%s#webpage" $url)
+  "url" $url
   "name" (.Title | plainify)
   "inLanguage" $lang
   "isPartOf" (dict "@id" $websiteID)
-  "breadcrumb" (dict "@id" (printf "%s#breadcrumb" .Permalink))
+  "breadcrumb" (dict "@id" (printf "%s#breadcrumb" $url))
 -}}
 {{- with $description }}{{ $page = merge $page (dict "description" .) }}{{ end -}}
 {{- if not .Date.IsZero }}{{ $page = merge $page (dict "datePublished" (.Date.Format $ISO8601)) }}{{ end -}}
@@ -97,12 +98,12 @@
 {{- $crumbs = $crumbs | append (dict "name" (cond .IsHome site.Title (.Title | plainify)) "item" .Permalink) -}}
 {{- end -}}
 {{- end -}}
-{{- $crumbs = $crumbs | append (dict "name" (.Title | plainify) "item" .Permalink) -}}
+{{- $crumbs = $crumbs | append (dict "name" (.Title | plainify) "item" $url) -}}
 {{- $list := slice -}}
 {{- range $i, $c := $crumbs -}}
 {{- $list = $list | append (dict "@type" "ListItem" "position" (add $i 1) "name" $c.name "item" $c.item) -}}
 {{- end -}}
-{{- $graph = $graph | append (dict "@type" "BreadcrumbList" "@id" (printf "%s#breadcrumb" .Permalink) "itemListElement" $list) -}}
+{{- $graph = $graph | append (dict "@type" "BreadcrumbList" "@id" (printf "%s#breadcrumb" $url) "itemListElement" $list) -}}
 {{- end -}}
 
 {{- printf "<script type=\"application/ld+json\">%s</script>" (dict "@context" "https://schema.org" "@graph" $graph | jsonify) | safeHTML -}}

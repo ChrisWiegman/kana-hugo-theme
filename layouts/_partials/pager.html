@@ -1,0 +1,11 @@
+{{- /*
+  Returns the number and URL of the page being rendered. Only the notes archive
+  is paginated, and calling .Paginator anywhere else would create pages.
+*/ -}}
+{{- $pager := dict "number" 1 "url" .Permalink -}}
+{{- if and (eq .Kind "section") (eq .Section "notes") -}}
+{{- with .Paginator -}}
+{{- if gt .PageNumber 1 }}{{ $pager = dict "number" .PageNumber "url" (.URL | absURL) }}{{ end -}}
+{{- end -}}
+{{- end -}}
+{{- return $pager -}}
