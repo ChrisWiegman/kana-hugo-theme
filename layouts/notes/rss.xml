@@ -60,7 +60,8 @@
 
             {{- $html := partial "absolute-links.html" $page.Content -}}
 
-            <content:encoded>{{ printf "<![CDATA[ %s ]]>" $html | safeHTML }}</content:encoded>
+            {{- /* "]]>" would end the CDATA section early, so it's split across two. */ -}}
+            <content:encoded>{{ printf "<![CDATA[ %s ]]>" (replace $html "]]>" "]]]]><![CDATA[>") | safeHTML }}</content:encoded>
         </item>
         {{ end }}
     </channel>

@@ -1,0 +1,3 @@
+kind: Bug Fixes
+body: RSS feeds stay valid when a post or note contains ]]>, and single-quoted links, srcset images and reference-style Markdown links are made absolute.
+time: 2027-01-01T10:17:00.000000-06:00

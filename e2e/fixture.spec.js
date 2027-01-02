@@ -4,6 +4,8 @@ const os = require('node:os');
 const path = require('node:path');
 const { test, expect } = require('@playwright/test');
 
+/* global DOMParser -- used inside functions that run in the browser */
+
 // Builds e2e/fixture once and checks the files it publishes.
 let output;
 
@@ -156,4 +158,14 @@ test('configured paths keep the subdirectory', () => {
 	expect(html).toContain('href="https://example.com/sub/policies"');
 	expect(html).toContain('href="https://example.com/sub/license/"');
 	expect(html).toContain('href="https://example.com/sub/favicon.ico"');
+});
+
+test('feeds survive "]]>" in a post or note', async ({ page }) => {
+	for (const file of ['index.xml', 'notes/index.xml']) {
+		const error = await page.evaluate((xml) => new DOMParser().parseFromString(xml, 'text/xml').querySelector('parsererror')?.textContent, read(file));
+
+		expect(error, file).toBeUndefined();
+	}
+
+	expect(read('posts/shapes/index.md')).toContain('[ref]: https://example.com/sub/file.txt');
 });

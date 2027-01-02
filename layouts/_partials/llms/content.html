@@ -7,6 +7,7 @@
 */ -}}
 {{- $base := strings.TrimSuffix "/" site.BaseURL -}}
 {{- $content := string .RenderShortcodes -}}
-{{- $content = replaceRE `\]\((/(?:[^/)\s][^)\s]*)?)([)\s])` (printf "](%s$1$2" $base) $content -}}
+{{- $content = replaceRE `(\]\(<?)(/(?:[^/)\s][^)\s]*)?[)\s])` (printf "${1}%s${2}" $base) $content -}}
+{{- $content = replaceRE `(?m)^( {0,3}\[[^\]\n]+\]:[ \t]*<?)(/(?:[^/]|$))` (printf "${1}%s${2}" $base) $content -}}
 {{- $content = partial "absolute-links.html" $content -}}
 {{- return (strings.TrimSpace $content) -}}
